@@ -1,0 +1,2631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Cracked Roadmap — CS · RE · Critical Thinking</title>
+<style>
+  :root {
+    --bg:#1f1d1a; --bg-2:#262320; --panel:#2a2723; --panel-2:#34302b;
+    --border:#3d3833; --border-soft:#34302b;
+    --text:#f5efe4; --muted:#a8a094; --muted-2:#7d7568;
+    --accent:#d97757; --accent-2:#c9a96e;
+    --success:#7fb069; --warn:#d4a574; --danger:#c97064;
+    --code-bg:#1a1815;
+    --serif:'Newsreader','GT Sectra','Tiempos',Georgia,'Times New Roman',serif;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+    --mono:'SF Mono',Menlo,Consolas,monospace;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { background:var(--bg); color:var(--text); font-family:var(--sans); line-height:1.6; font-feature-settings:"ss01","cv11"; }
+
+  /* ===== Custom scrollbars (dark theme) ===== */
+  * { scrollbar-width: thin; scrollbar-color: var(--panel-2) var(--bg); }
+  *::-webkit-scrollbar { width: 10px; height: 10px; }
+  *::-webkit-scrollbar-track { background: var(--bg); }
+  *::-webkit-scrollbar-thumb { background: var(--panel-2); border: 2px solid var(--bg); border-radius: 6px; }
+  *::-webkit-scrollbar-thumb:hover { background: var(--border); }
+  *::-webkit-scrollbar-thumb:active { background: var(--accent); }
+  *::-webkit-scrollbar-corner { background: var(--bg); }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  code,pre { font-family:var(--mono); background:var(--code-bg); border:1px solid var(--border); border-radius:4px; padding:1px 6px; font-size:0.88em; }
+  pre { padding:12px; overflow-x:auto; } pre code { border:none; padding:0; background:transparent; }
+  h1,h2,h3,h4 { font-family:var(--serif); font-weight:500; letter-spacing:-0.015em; }
+
+  .app { display:grid; grid-template-columns:300px 1fr; min-height:100vh; }
+  aside { background:var(--bg-2); border-right:1px solid var(--border); padding:28px 18px; position:sticky; top:0; height:100vh; overflow-y:auto; }
+  main { padding:40px 56px; max-width:1080px; }
+
+  .brand { font-family:var(--serif); font-size:1.25rem; font-weight:500; margin-bottom:4px; letter-spacing:-0.02em; }
+  .brand .accent { color:var(--accent); font-style:italic; }
+  .tagline { color:var(--muted); font-size:0.82rem; margin-bottom:28px; font-style:italic; }
+
+  .streak-card, .timer-card {
+    background:linear-gradient(135deg, var(--panel) 0%, var(--panel-2) 100%);
+    border:1px solid var(--border); border-radius:10px; padding:14px 16px; margin-bottom:14px; position:relative; overflow:hidden;
+  }
+  .streak-card .flame { font-size:1.6rem; display:inline-block; }
+  .streak-card .flame.pulse { animation:flamePulse 2s ease-in-out infinite; }
+  @keyframes flamePulse {
+    0%,100% { transform:scale(1) rotate(-2deg); filter:drop-shadow(0 0 0px var(--accent)); }
+    50% { transform:scale(1.15) rotate(2deg); filter:drop-shadow(0 0 8px var(--accent)); }
+  }
+  .streak-card .num, .timer-card .clock-num { font-family:var(--serif); font-size:2rem; line-height:1; color:var(--accent); font-weight:500; font-variant-numeric:tabular-nums; }
+  .streak-card .label, .timer-card .label { font-size:0.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em; margin-top:2px; }
+  .streak-card .meta { font-size:0.72rem; color:var(--muted-2); margin-top:8px; display:flex; justify-content:space-between; }
+  .today-dot { display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--success); margin-right:4px; box-shadow:0 0 6px var(--success); }
+
+  .timer-card .clock { display:flex; align-items:baseline; gap:8px; }
+  .timer-card .clock small { color:var(--muted); font-size:0.7rem; }
+  .timer-card .timer-actions { display:flex; gap:6px; margin-top:10px; }
+  .timer-card button { padding:6px 12px; font-size:0.78rem; flex:1; }
+  .timer-card button.running { background:var(--success); border-color:var(--success); color:#1a1815; }
+  .timer-card button.running:hover { background:#8fc079; }
+
+  .progress-box { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:12px 14px; margin-bottom:24px; }
+  .progress-box .label { font-size:0.72rem; color:var(--muted); margin-bottom:8px; text-transform:uppercase; letter-spacing:0.08em; }
+  .bar { height:5px; background:var(--border); border-radius:3px; overflow:hidden; }
+  .bar > div { height:100%; background:linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 100%); transition:width 0.4s cubic-bezier(.2,.7,.2,1); }
+  .progress-stats { font-size:0.75rem; color:var(--muted); margin-top:6px; }
+
+  nav .group { margin-bottom:22px; }
+  nav .group-title { font-family:var(--serif); font-size:0.78rem; color:var(--muted); margin-bottom:10px; padding-left:8px; font-style:italic; }
+  nav a { display:block; padding:5px 8px; border-radius:5px; color:var(--text); font-size:0.88rem; margin-bottom:2px; transition:all 0.15s; }
+  nav a:hover { background:var(--panel); text-decoration:none; color:var(--accent); }
+  nav a.active { background:var(--panel); color:var(--accent); }
+  button.reset-btn { background:transparent; border-color:var(--border); color:var(--muted); width:100%; margin-top:18px; font-size:0.78rem; }
+  button.reset-btn:hover { border-color:var(--danger); color:var(--danger); background:transparent; }
+
+  header.hero { margin-bottom:32px; padding-bottom:24px; border-bottom:1px solid var(--border); }
+  header.hero h1 { font-size:2.4rem; letter-spacing:-0.03em; margin-bottom:12px; font-weight:400; }
+  header.hero h1 em { color:var(--accent); font-style:italic; }
+  header.hero p { color:var(--muted); max-width:680px; font-size:1.02rem; }
+
+  /* Activity grid (GitHub-style) */
+  .activity-section { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:40px; }
+  .activity-section h2 { font-size:1.4rem; margin-bottom:4px; }
+  .activity-section .sub { color:var(--muted); font-size:0.9rem; margin-bottom:18px; font-style:italic; }
+
+  .activity-stats { display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; margin-bottom:20px; }
+  .activity-stat { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:12px 14px; }
+  .activity-stat .v { font-family:var(--serif); font-size:1.5rem; color:var(--accent); font-variant-numeric:tabular-nums; }
+  .activity-stat .k { font-size:0.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; margin-top:2px; }
+
+  .grid-wrap { display:flex; gap:8px; align-items:flex-start; }
+  .day-labels { display:flex; flex-direction:column; gap:2px; padding-top:18px; font-size:0.65rem; color:var(--muted); }
+  .day-labels span { height:13px; line-height:13px; }
+  .grid-container { flex:1; overflow-x:auto; }
+  .activity-grid { display:grid; grid-auto-flow:column; grid-template-rows:repeat(7, 13px); gap:3px; }
+  .activity-cell {
+    width:13px; height:13px; border-radius:3px; background:var(--bg);
+    border:1px solid var(--border-soft); cursor:pointer; transition:transform 0.1s;
+    position:relative;
+  }
+  .activity-cell:hover { transform:scale(1.4); border-color:var(--accent); z-index:2; }
+  .activity-cell.lvl-1 { background:#3d342a; border-color:transparent; }
+  .activity-cell.lvl-2 { background:#5e4a35; border-color:transparent; }
+  .activity-cell.lvl-3 { background:#8a6a48; border-color:transparent; }
+  .activity-cell.lvl-4 { background:#c9a96e; border-color:transparent; }
+  .activity-cell.today { box-shadow:0 0 0 1.5px var(--accent); }
+
+  .grid-legend { display:flex; align-items:center; gap:6px; font-size:0.72rem; color:var(--muted); margin-top:14px; justify-content:flex-end; }
+  .grid-legend .sw { width:12px; height:12px; border-radius:2px; }
+
+  /* Tooltip */
+  .tip-box {
+    position:fixed; background:var(--code-bg); border:1px solid var(--accent); color:var(--text);
+    padding:8px 12px; border-radius:6px; font-size:0.78rem; pointer-events:none; z-index:9999;
+    box-shadow:0 6px 18px rgba(0,0,0,0.5); display:none; white-space:nowrap;
+    max-width:320px;
+  }
+  .tip-box strong { color:var(--accent); font-family:var(--serif); }
+  .tip-box .tip-completed { color:var(--accent-2); font-family:var(--sans); font-style:italic; display:block; margin-top:4px; max-width:300px; white-space:normal; }
+
+  section.track { margin-bottom:56px; }
+  section.track > h2 { font-size:1.7rem; margin-bottom:6px; display:flex; align-items:baseline; gap:12px; font-weight:400; }
+  section.track > h2 .num { color:var(--accent); font-style:italic; }
+  section.track > .subtitle { color:var(--muted); margin-bottom:22px; font-size:0.95rem; font-style:italic; max-width:680px; }
+
+  .topic { background:var(--panel); border:1px solid var(--border); border-radius:10px; margin-bottom:14px; overflow:hidden; transition:border-color 0.2s; }
+  .topic.open { border-color:var(--accent); box-shadow:0 0 0 1px rgba(217,119,87,0.12); }
+  .topic.done { border-color:rgba(127,176,105,0.4); }
+  .topic-head { display:flex; align-items:center; padding:16px 20px; cursor:pointer; user-select:none; gap:12px; }
+  .topic-head:hover { background:var(--panel-2); }
+  .topic-head h3 { font-size:1.08rem; font-weight:500; flex:1; pointer-events:none; }
+  .topic-head .chev { color:var(--muted); transition:transform 0.2s; font-size:0.85rem; pointer-events:none; }
+  .topic.open .chev { transform:rotate(90deg); color:var(--accent); }
+  .topic-body { display:none; padding:4px 20px 20px; border-top:1px solid var(--border-soft); }
+  .topic.open .topic-body { display:block; }
+  .topic-body h4 { font-family:var(--sans); font-size:0.74rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--accent-2); margin:18px 0 10px; font-weight:600; }
+  .topic-body ul { list-style:none; }
+  .topic-body ul li { padding:5px 0 5px 18px; position:relative; color:var(--text); }
+  .topic-body ul li::before { content:"·"; position:absolute; left:4px; color:var(--accent); font-weight:700; }
+  .topic-body p { color:var(--text); margin:10px 0; }
+
+  .book-list { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:12px 16px; margin:10px 0; }
+  .book { display:flex; gap:12px; padding:7px 0; border-bottom:1px dashed var(--border-soft); }
+  .book:last-child { border-bottom:none; }
+  .book .title { font-weight:500; font-family:var(--serif); }
+  .book .author { color:var(--muted); font-size:0.82rem; font-style:italic; }
+
+  .topic-actions { display:flex; gap:8px; margin-top:16px; flex-wrap:wrap; }
+
+  /* Per-topic progress (header right side) */
+  .topic-head { position: relative; }
+  .topic-progress {
+    display: flex; align-items: center; gap: 10px; margin-left: auto;
+    pointer-events: none;
+  }
+  .topic-progress .tp-pct {
+    font-family: var(--serif); font-size: 0.95rem; color: var(--accent);
+    font-variant-numeric: tabular-nums; min-width: 38px; text-align: right;
+  }
+  .topic-progress .tp-bar {
+    width: 70px; height: 5px; background: var(--border); border-radius: 3px; overflow: hidden;
+  }
+  .topic-progress .tp-bar > div {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 100%);
+    transition: width 0.35s cubic-bezier(.2,.7,.2,1);
+  }
+  .topic-progress .tp-count { color: var(--muted); font-size: 0.72rem; }
+  .topic.done .tp-pct { color: var(--success); }
+  .topic.done .tp-bar > div { background: var(--success); }
+
+  /* Book checklist — turn the existing book list into a checkable list */
+  .book-list { padding: 8px 12px; }
+  .book-check {
+    display: flex; align-items: flex-start; gap: 10px; padding: 6px 0;
+    border-bottom: 1px dashed var(--border-soft);
+  }
+  .book-check:last-child { border-bottom: none; }
+  .book-check input[type="checkbox"] {
+    margin-top: 3px; accent-color: var(--success); cursor: pointer;
+  }
+  .book-check .bc-text { flex: 1; }
+  .book-check .bc-text .title { font-weight: 500; font-family: var(--serif); }
+  .book-check .bc-text .author { color: var(--muted); font-size: 0.82rem; font-style: italic; }
+  .book-check.read .bc-text .title { text-decoration: line-through; color: var(--muted); }
+  button { background:var(--panel-2); color:var(--text); border:1px solid var(--border); padding:8px 16px; border-radius:6px; cursor:pointer; font-size:0.85rem; font-family:var(--sans); transition:all 0.15s; }
+  button:hover { border-color:var(--accent); color:var(--accent); }
+  button.primary { background:var(--accent); color:#1a1815; border-color:var(--accent); font-weight:600; }
+  button.primary:hover { background:#e08968; color:#1a1815; }
+  button.done { background:var(--success); color:#1a1815; border-color:var(--success); font-weight:600; }
+  button.done:hover { background:#8fc079; color:#1a1815; }
+
+  .badge { display:inline-block; padding:3px 9px; border-radius:11px; font-size:0.68rem; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; }
+  .badge.beginner { background:rgba(127,176,105,0.15); color:var(--success); }
+  .badge.intermediate { background:rgba(212,165,116,0.15); color:var(--warn); }
+  .badge.advanced { background:rgba(201,112,100,0.15); color:var(--danger); }
+  .badge.expert { background:rgba(201,169,110,0.18); color:var(--accent-2); }
+  .level-badge { margin-left:auto; pointer-events:none; }
+
+  .tip { background:rgba(217,119,87,0.07); border-left:3px solid var(--accent); padding:12px 16px; border-radius:0 6px 6px 0; margin:12px 0; font-size:0.92rem; color:var(--text); }
+  .warn { background:rgba(212,165,116,0.08); border-left:3px solid var(--warn); padding:12px 16px; border-radius:0 6px 6px 0; margin:12px 0; font-size:0.92rem; }
+
+  .quiz { display:none; margin-top:16px; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:20px; }
+  .quiz.show { display:block; animation:quizIn 0.25s ease-out; }
+  @keyframes quizIn { from {opacity:0;transform:translateY(-6px);} to {opacity:1;transform:translateY(0);} }
+  .quiz h4 { color:var(--accent); margin-bottom:6px; font-size:1.15rem; }
+  .quiz .meta { color:var(--muted); margin-bottom:18px; font-size:0.85rem; font-style:italic; }
+  .question { margin-bottom:18px; padding-bottom:18px; border-bottom:1px solid var(--border-soft); }
+  .question:last-of-type { border-bottom:none; }
+  .q-text { font-weight:500; margin-bottom:12px; line-height:1.5; }
+  .q-text .num { color:var(--accent); margin-right:6px; font-family:var(--serif); font-style:italic; }
+  .option { display:flex; align-items:center; gap:12px; padding:10px 14px; background:var(--panel); border:1px solid var(--border); border-radius:7px; margin-bottom:6px; cursor:pointer; transition:all 0.15s; }
+  .option:hover { border-color:var(--accent); background:var(--panel-2); }
+  .option input { cursor:pointer; accent-color:var(--accent); }
+  .option.correct { border-color:var(--success); background:rgba(127,176,105,0.1); }
+  .option.wrong { border-color:var(--danger); background:rgba(201,112,100,0.1); }
+  .option.reveal { border-color:var(--success); background:rgba(127,176,105,0.1); }
+  .quiz-actions { display:flex; gap:8px; margin-top:16px; flex-wrap:wrap; }
+  .quiz-result { margin-top:16px; padding:14px 16px; border-radius:8px; background:var(--panel); border:1px solid var(--border); }
+  .quiz-result.pass { border-color:var(--success); }
+  .quiz-result.fail { border-color:var(--warn); }
+  .quiz-result strong { font-family:var(--serif); font-size:1.3rem; color:var(--accent); }
+  .quiz-result .msg { display:block; margin-top:8px; color:var(--text); font-style:italic; }
+  .explanation { margin-top:10px; padding:10px 14px; background:var(--code-bg); border-left:3px solid var(--accent); border-radius:0 5px 5px 0; font-size:0.88rem; color:var(--muted); display:none; }
+
+  /* ===== KANBAN TODO BOARD ===== */
+  .kanban-section { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:40px; }
+  .kanban-section h2 { font-size:1.4rem; margin-bottom:4px; }
+  .kanban-section .sub { color:var(--muted); font-size:0.9rem; margin-bottom:18px; font-style:italic; }
+
+  .kanban-toolbar { display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap; align-items:center; }
+  .kanban-toolbar input { flex:1; min-width:200px; background:var(--bg); color:var(--text); border:1px solid var(--border); padding:8px 12px; border-radius:6px; font-family:var(--sans); font-size:0.9rem; }
+  .kanban-toolbar input:focus { outline:none; border-color:var(--accent); }
+  .kanban-toolbar select { background:var(--bg); color:var(--text); border:1px solid var(--border); padding:8px 12px; border-radius:6px; font-family:var(--sans); font-size:0.9rem; }
+
+  .kanban-board { display:grid; grid-template-columns:repeat(4, 1fr); gap:14px; }
+  .kanban-col { background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:12px; min-height:240px; display:flex; flex-direction:column; transition:background 0.15s, border-color 0.15s; }
+  .kanban-col-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid var(--border-soft); }
+  .kanban-col-head h3 { font-family:var(--serif); font-size:1.05rem; font-weight:500; }
+  .kanban-col-head .count { background:var(--panel-2); color:var(--muted); font-size:0.72rem; padding:2px 8px; border-radius:10px; }
+  .kanban-col.drop-target { border-color:var(--accent); background:rgba(217,119,87,0.05); }
+  .kanban-col[data-status="backlog"] h3 { color:var(--muted-2); }
+  .kanban-col[data-status="todo"] h3 { color:var(--accent-2); }
+  .kanban-col[data-status="doing"] h3 { color:var(--accent); }
+  .kanban-col[data-status="done"] h3 { color:var(--success); }
+
+  .kanban-list { flex:1; display:flex; flex-direction:column; gap:8px; min-height:60px; }
+  .kanban-card { background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:10px 12px; cursor:grab; transition:all 0.15s; position:relative; }
+  .kanban-card:hover { border-color:var(--accent); transform:translateY(-1px); }
+  .kanban-card.dragging { opacity:0.4; }
+  .kanban-card .card-title { font-weight:500; margin-bottom:6px; line-height:1.3; }
+  .kanban-card .card-meta { display:flex; justify-content:space-between; align-items:center; font-size:0.72rem; color:var(--muted); }
+  .kanban-card .card-sub-count { background:var(--bg); padding:2px 7px; border-radius:9px; border:1px solid var(--border); }
+  .kanban-card .card-actions { display:flex; gap:4px; margin-top:6px; }
+  .kanban-card button { padding:3px 8px; font-size:0.7rem; }
+  .kanban-card .subtasks { margin-top:8px; padding-top:8px; border-top:1px dashed var(--border-soft); display:flex; flex-direction:column; gap:4px; }
+  .kanban-card .subtask { display:flex; align-items:center; gap:8px; font-size:0.82rem; padding:3px 0; }
+  .kanban-card .subtask input[type="checkbox"] { accent-color:var(--success); cursor:pointer; }
+  .kanban-card .subtask.done { color:var(--muted); text-decoration:line-through; }
+  .kanban-card .subtask .del-sub { margin-left:auto; background:transparent; border:none; color:var(--muted-2); padding:0 4px; font-size:0.85rem; cursor:pointer; }
+  .kanban-card .subtask .del-sub:hover { color:var(--danger); }
+  .kanban-card .add-sub-form { display:flex; gap:4px; margin-top:6px; }
+  .kanban-card .add-sub-form input { flex:1; background:var(--bg); color:var(--text); border:1px solid var(--border); padding:4px 8px; border-radius:4px; font-size:0.78rem; font-family:var(--sans); }
+  .kanban-card .add-sub-form input:focus { outline:none; border-color:var(--accent); }
+  .kanban-card .add-sub-form button { padding:4px 10px; font-size:0.72rem; }
+
+  /* ===== WORK TIMER (FLOATING POMODORO) ===== */
+  .work-timer-float {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--panel); border: 1px solid var(--accent); border-radius: 12px;
+    padding: 16px 18px; z-index: 1000; min-width: 240px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.55);
+    transition: all 0.25s cubic-bezier(.2,.7,.2,1);
+  }
+  .work-timer-float.minimized { padding: 8px 14px; min-width: auto; }
+  .work-timer-float .mode {
+    font-size: 0.7rem; color: var(--muted); text-transform: uppercase;
+    letter-spacing: 0.1em; margin-bottom: 4px; font-weight: 600;
+  }
+  .work-timer-float .mode.work { color: var(--accent); }
+  .work-timer-float .mode.break { color: var(--success); }
+  .work-timer-float .display {
+    font-family: var(--serif); font-size: 2.4rem; color: var(--text);
+    font-variant-numeric: tabular-nums; text-align: center; margin: 2px 0 10px; line-height: 1;
+  }
+  .work-timer-float .controls { display: flex; gap: 6px; }
+  .work-timer-float button { flex: 1; padding: 6px 10px; font-size: 0.78rem; }
+  .work-timer-float .cycles {
+    font-size: 0.7rem; color: var(--muted); text-align: center; margin-top: 8px;
+  }
+  .work-timer-float .minimize-btn {
+    position: absolute; top: 4px; right: 6px; background: transparent;
+    border: none; color: var(--muted); padding: 2px 6px; font-size: 0.95rem;
+    cursor: pointer; flex: none; line-height: 1;
+  }
+  .work-timer-float .minimize-btn:hover { color: var(--accent); }
+  .work-timer-float.minimized .display,
+  .work-timer-float.minimized .controls,
+  .work-timer-float.minimized .cycles { display: none; }
+  .work-timer-float.minimized .mode { margin: 0; }
+
+  /* ===== BOOK TRACKER ===== */
+  .book { position: relative; align-items: flex-start; flex-wrap: wrap; }
+  .book-track-btn {
+    margin-left: auto; background: var(--bg); border: 1px solid var(--border);
+    color: var(--muted); padding: 4px 9px; font-size: 0.7rem; border-radius: 4px;
+    cursor: pointer; align-self: flex-start; flex-shrink: 0; transition: all 0.15s;
+  }
+  .book-track-btn:hover { color: var(--accent); border-color: var(--accent); }
+  .book-tracker {
+    display: none; margin-top: 8px; padding: 10px 12px; background: var(--bg-2);
+    border: 1px solid var(--border-soft); border-radius: 6px; font-size: 0.82rem;
+    flex-basis: 100%; box-sizing: border-box;
+  }
+  .book-tracker.open { display: block; }
+  .book-tracker .row {
+    display: flex; gap: 6px; align-items: center; margin-bottom: 8px; flex-wrap: wrap;
+  }
+  .book-tracker input {
+    background: var(--bg); color: var(--text); border: 1px solid var(--border);
+    padding: 4px 8px; border-radius: 4px; width: 80px; font-family: var(--sans); font-size: 0.82rem;
+  }
+  .book-tracker input:focus { outline: none; border-color: var(--accent); }
+  .book-tracker label { color: var(--muted); font-size: 0.78rem; }
+  .book-tracker .book-stats {
+    display: flex; gap: 14px; margin-top: 8px; font-size: 0.78rem;
+    color: var(--muted); flex-wrap: wrap;
+  }
+  .book-tracker .book-stats strong { color: var(--accent); font-family: var(--serif); font-weight: 500; font-size: 0.95rem; }
+  .book-tracker .book-stats .today-stat { color: var(--success); }
+  .book-progress {
+    height: 5px; background: var(--border); border-radius: 3px;
+    margin-top: 4px; overflow: hidden;
+  }
+  .book-progress > div {
+    height: 100%; background: linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 100%);
+    transition: width 0.4s cubic-bezier(.2,.7,.2,1);
+  }
+
+  /* Heatmap completions indicator */
+  .activity-cell { position: relative; }
+  .activity-cell.has-completions::after {
+    content: ''; position: absolute; top: -2px; right: -2px;
+    width: 5px; height: 5px; border-radius: 50%; background: var(--accent);
+    box-shadow: 0 0 4px var(--accent);
+  }
+
+  /* Heatmap mode toggle */
+  .heatmap-mode {
+    display: flex; gap: 4px; margin-bottom: 14px; padding: 4px;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+    width: fit-content;
+  }
+  .heatmap-mode button {
+    padding: 6px 14px; font-size: 0.75rem; background: transparent; border: none;
+    color: var(--muted); border-radius: 5px; transition: all 0.15s;
+  }
+  .heatmap-mode button:hover { color: var(--text); border-color: transparent; }
+  .heatmap-mode button.active {
+    background: var(--panel-2); color: var(--accent); border-color: transparent;
+  }
+
+  /* Dual heatmap color classes (Pomodoro = green-ish palette) */
+  .activity-cell.lvl-p1 { background:#2a3a2d; border-color:transparent; }
+  .activity-cell.lvl-p2 { background:#3e5a44; border-color:transparent; }
+  .activity-cell.lvl-p3 { background:#5a8060; border-color:transparent; }
+  .activity-cell.lvl-p4 { background:#7fb069; border-color:transparent; }
+
+  /* Pomodoro summary card (sidebar) */
+  .pomo-card {
+    background: linear-gradient(135deg, var(--panel) 0%, var(--panel-2) 100%);
+    border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;
+    margin-bottom: 14px; position: relative; overflow: hidden;
+  }
+  .pomo-card .pomo-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .pomo-card .pomo-title { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .pomo-card .pomo-cycles {
+    font-family: var(--serif); font-size: 1.5rem; line-height: 1; color: var(--success);
+    font-variant-numeric: tabular-nums; font-weight: 500;
+  }
+  .pomo-card .pomo-row { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--muted-2); margin-top: 8px; }
+  .pomo-card .pomo-row strong { color: var(--text); font-family: var(--serif); font-weight: 500; }
+
+  @media (max-width:900px) {
+    .app { grid-template-columns:1fr; }
+    aside { position:relative; height:auto; }
+    main { padding:24px; }
+    header.hero h1 { font-size:1.8rem; }
+    .activity-stats { grid-template-columns:repeat(2, 1fr); }
+    .kanban-board { grid-template-columns:1fr; }
+  }
+
+  #confetti-canvas { position:fixed; inset:0; pointer-events:none; z-index:9999; }
+  .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--panel-2); border:1px solid var(--accent); color:var(--text); padding:12px 22px; border-radius:24px; font-size:0.95rem; font-style:italic; opacity:0; transition:all 0.35s cubic-bezier(.2,.7,.2,1); z-index:9998; box-shadow:0 8px 24px rgba(0,0,0,0.4); max-width:90%; text-align:center; }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<canvas id="confetti-canvas"></canvas>
+<div class="toast" id="toast"></div>
+<div class="tip-box" id="tip-box"></div>
+
+<div class="work-timer-float" id="work-timer">
+  <button class="minimize-btn" onclick="toggleMinimizeWorkTimer()" title="Minimize">−</button>
+  <div class="mode work" id="wt-mode">WORK</div>
+  <div class="display" id="wt-display">25:00</div>
+  <div class="controls">
+    <button id="wt-toggle" onclick="toggleWorkTimer()" style="background:var(--accent);color:#1a1815;border-color:var(--accent);font-weight:600;">▶ Start</button>
+    <button onclick="resetWorkTimer()">Reset</button>
+    <button onclick="skipWorkPhase()" title="Skip to next phase">⏭</button>
+  </div>
+  <div class="cycles" id="wt-cycles">Cycle 0 · 0 sessions today</div>
+</div>
+
+<div class="app">
+  <aside>
+    <div class="brand">the<span class="accent">.</span>cracked<span class="accent">.</span>roadmap</div>
+    <div class="tagline">CS · Reverse Engineering · Critical Thinking</div>
+
+    <div class="streak-card" id="streak-card">
+      <span class="flame" id="flame">🔥</span>
+      <div class="num" id="streak-num">0</div>
+      <div class="label">day streak</div>
+      <div class="meta">
+        <span id="streak-longest">best: 0</span>
+        <span id="streak-today">· not started</span>
+      </div>
+    </div>
+
+    <div class="timer-card">
+      <div class="clock">
+        <div class="clock-num" id="timer-display">00:00:00</div>
+        <small>today</small>
+      </div>
+      <div class="label">study timer</div>
+      <div class="timer-actions">
+        <button id="timer-btn" onclick="toggleTimer()">▶ Start</button>
+        <button onclick="resetTimerToday()">Reset</button>
+      </div>
+    </div>
+
+    <button id="work-timer-toggle" style="width:100%;background:var(--accent);color:#1a1815;border-color:var(--accent);font-weight:600;margin-bottom:14px;padding:8px 12px;font-size:0.82rem;">
+      ⏱ Open Work Timer
+    </button>
+
+    <div class="progress-box">
+      <div class="label">Overall</div>
+      <div class="bar"><div id="overall-bar" style="width:0%"></div></div>
+      <div class="progress-stats"><span id="overall-stats">0 / 0 completed</span></div>
+    </div>
+
+    <div class="pomo-card">
+      <div class="pomo-head">
+        <span class="pomo-title">🍅 Pomodoro today</span>
+        <span class="pomo-cycles" id="pomo-cycles">0</span>
+      </div>
+      <div class="pomo-row"><span>Cycles</span><strong id="pomo-cycles-num">0</strong></div>
+      <div class="pomo-row"><span>Work time</span><strong id="pomo-work-time">0h 0m</strong></div>
+      <div class="pomo-row"><span>Study time</span><strong id="pomo-study-time">0h 0m</strong></div>
+    </div>
+
+    <nav>
+      <div class="group">
+          <div class="group-title">Workflow</div>
+          <a href="#todo">Todo Board</a>
+          <a href="#activity">Your hours</a>
+      </div>
+      <div class="group">
+
+        <div class="group-title">Computer Science</div>
+        <a href="#cs">Overview</a>
+        <a href="#cs-math">Math &amp; Logic</a>
+        <a href="#cs-prog">Programming</a>
+        <a href="#cs-dsa">Data Structures &amp; Algorithms</a>
+        <a href="#cs-arch">Computer Architecture</a>
+        <a href="#cs-os">Operating Systems</a>
+        <a href="#cs-net">Networks</a>
+        <a href="#cs-db">Databases</a>
+        <a href="#cs-se">Software Engineering</a>
+      </div>
+      <div class="group">
+        <div class="group-title">Reverse Engineering</div>
+        <a href="#re">Overview</a>
+        <a href="#re-asm">Assembly</a>
+        <a href="#re-tools">Tooling</a>
+        <a href="#re-fmt">File Formats</a>
+        <a href="#re-os">OS Internals</a>
+        <a href="#re-static">Static Analysis</a>
+        <a href="#re-dynamic">Dynamic Analysis</a>
+        <a href="#re-mal">Malware Analysis</a>
+        <a href="#re-anti">Anti-RE</a>
+        <a href="#re-advanced">Advanced</a>
+      </div>
+      <div class="group">
+        <div class="group-title">Critical Thinking</div>
+        <a href="#ct">Overview</a>
+        <a href="#ct-logic">Logic</a>
+        <a href="#ct-bias">Biases &amp; Fallacies</a>
+        <a href="#ct-sci">Scientific Method</a>
+        <a href="#ct-frame">Problem Frames</a>
+        <a href="#ct-rs">Reasoning Systems</a>
+      </div>
+      <div class="group">
+        <div class="group-title">Practice</div>
+        <a href="#practice">Drills &amp; CTFs</a>
+      </div>
+    </nav>
+    <button class="reset-btn" onclick="resetAll()">Reset progress</button>
+  </aside>
+
+  <main>
+    <header class="hero">
+      <h1>Become <em>cracked</em> — a real roadmap</h1>
+      <p>No fluff. A structured path through computer science, software reverse engineering, and rigorous thinking. Track your hours, build the streak, take the tests.</p>
+    </header>
+
+    <!-- ===== KANBAN TODO ===== -->
+    <section class="kanban-section" id="todo">
+      <h2>Todo board</h2>
+      <p class="sub">Drag cards between columns. Each card is a category; subtasks are the work. Stored in localStorage.</p>
+
+      <div class="kanban-toolbar">
+        <input type="text" id="kanban-new-title" placeholder="New category (e.g. 'CSAPP Bomb Lab')" />
+        <select id="kanban-new-status">
+          <option value="backlog">Backlog</option>
+          <option value="todo">To Do</option>
+          <option value="doing">In Progress</option>
+          <option value="done">Done</option>
+        </select>
+        <button class="primary" id="kanban-add-btn">+ Add card</button>
+      </div>
+
+      <div class="kanban-board" id="kanban-board">
+        <div class="kanban-col" data-status="backlog"><div class="kanban-col-head"><h3>Backlog</h3><span class="count" data-count="backlog">0</span></div><div class="kanban-list" data-list="backlog"></div></div>
+        <div class="kanban-col" data-status="todo"><div class="kanban-col-head"><h3>To Do</h3><span class="count" data-count="todo">0</span></div><div class="kanban-list" data-list="todo"></div></div>
+        <div class="kanban-col" data-status="doing"><div class="kanban-col-head"><h3>In Progress</h3><span class="count" data-count="doing">0</span></div><div class="kanban-list" data-list="doing"></div></div>
+        <div class="kanban-col" data-status="done"><div class="kanban-col-head"><h3>Done</h3><span class="count" data-count="done">0</span></div><div class="kanban-list" data-list="done"></div></div>
+      </div>
+    </section>
+
+    <!-- ===== ACTIVITY TRACKER ===== -->
+    <section class="activity-section" id="activity">
+      <h2>Your hours</h2>
+      <p class="sub">GitHub-style heatmap. Hit Start to track study time. Hover any cell to see that day's total and what you completed. Click a cell to edit hours manually.</p>
+
+      <div class="heatmap-mode" id="heatmap-mode" role="tablist" aria-label="Heatmap mode">
+        <button data-mode="study" class="active">Study</button>
+        <button data-mode="pomo">Pomodoro</button>
+        <button data-mode="both">Both</button>
+      </div>
+
+      <div class="activity-stats">
+        <div class="activity-stat"><div class="v" id="stat-today">0h</div><div class="k" data-stat-label="today">study · today</div></div>
+        <div class="activity-stat"><div class="v" id="stat-week">0h</div><div class="k" data-stat-label="this week">study · this week</div></div>
+        <div class="activity-stat"><div class="v" id="stat-month">0h</div><div class="k" data-stat-label="this month">study · this month</div></div>
+        <div class="activity-stat"><div class="v" id="stat-total">0h</div><div class="k" data-stat-label="all time">study · all time</div></div>
+      </div>
+      <div class="activity-stats" style="grid-template-columns:repeat(2, 1fr);margin-top:-10px;margin-bottom:20px;">
+        <div class="activity-stat" style="border-left:3px solid var(--accent);"><div class="v" id="stat-today-work">0h</div><div class="k">pomodoro · today</div></div>
+        <div class="activity-stat" style="border-left:3px solid var(--success);"><div class="v" id="stat-today-pomo">0</div><div class="k">pomodoro cycles · today</div></div>
+      </div>
+
+      <div class="grid-wrap">
+        <div class="day-labels">
+          <span></span><span>Mon</span><span></span><span>Wed</span>
+          <span></span><span>Fri</span><span></span>
+        </div>
+        <div class="grid-container">
+          <div class="activity-grid" id="activity-grid"></div>
+        </div>
+      </div>
+      <div class="grid-legend" id="grid-legend">
+        Less
+        <span class="sw" style="background:var(--bg);border:1px solid var(--border)"></span>
+        <span class="sw" style="background:#3d342a"></span>
+        <span class="sw" style="background:#5e4a35"></span>
+        <span class="sw" style="background:#8a6a48"></span>
+        <span class="sw" style="background:#c9a96e"></span>
+        More
+        <span style="margin-left:10px;display:inline-flex;align-items:center;gap:4px;"><span class="sw" style="position:relative;width:12px;height:12px;border-radius:2px;background:#3d342a;"><span style="position:absolute;top:-2px;right:-2px;width:5px;height:5px;border-radius:50%;background:var(--accent);"></span></span> completions</span>
+      </div>
+    </section>
+
+    <!-- ===== CS ===== -->
+    <section class="track" id="cs">
+      <h2><span class="num">1.</span> Computer Science Foundations</h2>
+      <p class="subtitle">You can't reverse engineer what you don't understand. Build the mental models first.</p>
+
+      <div class="topic" id="cs-math" data-id="cs-math">
+        <div class="topic-head">
+          <h3>Math, Logic &amp; Discrete Structures</h3>
+          <span class="badge beginner level-badge">Beginner</span>
+          <span class="chev">▶</span>
+        </div>
+        <div class="topic-body">
+          <p>The substrate. Skip this and you'll plateau within a year.</p>
+          <h4>Why it matters</h4>
+          <ul>
+            <li>Boolean algebra → digital circuits, conditionals, bitwise ops</li>
+            <li>Modular arithmetic → cryptography, hashing, hash tables</li>
+            <li>Graph theory → networks, dependency analysis, call graphs</li>
+            <li>Set theory &amp; relations → type systems, database theory</li>
+          </ul>
+          <h4>Books</h4>
+          <div class="book-list">
+            <div class="book"><div><div class="title">Concrete Mathematics</div><div class="author">Graham, Knuth, Patashnik</div></div></div>
+            <div class="book"><div><div class="title">How to Prove It</div><div class="author">Daniel J. Velleman</div></div></div>
+            <div class="book"><div><div class="title">Discrete Mathematics and Its Applications</div><div class="author">Kenneth Rosen</div></div></div>
+          </div>
+          <h4>Drills</h4>
+          <ul>
+            <li>Prove 30 theorems by induction</li>
+            <li>Solve 50 boolean-satisfiability problems</li>
+            <li>Hand-compute modular inverses, GCD via Euclidean algorithm</li>
+          </ul>
+          <div class="tip">Don't memorize — derive. Every proof technique you internalize here transfers to debugging, exploit reasoning, and argument analysis later.</div>
+          <div class="topic-actions">
+            <button data-action="complete">Mark complete</button>
+            <button class="primary" data-action="quiz">Take test</button>
+          </div>
+          <div class="quiz" id="quiz-cs-math"></div>
+        </div>
+      </div>
+
+      <div class="topic" id="cs-prog" data-id="cs-prog">
+        <div class="topic-head">
+          <h3>Programming Fluency (C → Python → C++)</h3>
+          <span class="badge beginner level-badge">Beginner</span>
+          <span class="chev">▶</span>
+        </div>
+        <div class="topic-body">
+          <p>You need to <em>think</em> in code before you can read disassembled code.</p>
+          <h4>Order of operations</h4>
+          <ul>
+            <li><strong>C</strong> — pointers, memory layout, manual allocation. Non-negotiable for RE.</li>
+            <li><strong>Python</strong> — scripting, automation, quick prototyping</li>
+            <li><strong>C++</strong> — OOP, templates, RAII</li>
+            <li><strong>Rust (later)</strong> — modern systems language</li>
+          </ul>
+          <h4>Books</h4>
+          <div class="book-list">
+            <div class="book"><div><div class="title">The C Programming Language</div><div class="author">Kernighan &amp; Ritchie</div></div></div>
+            <div class="book"><div><div class="title">Expert C Programming: Deep C Secrets</div><div class="author">Peter van der Linden</div></div></div>
+            <div class="book"><div><div class="title">Effective C++ &amp; More Effective C++</div><div class="author">Scott Meyers</div></div></div>
+            <div class="book"><div><div class="title">Computer Systems: A Programmer's Perspective (CSAPP)</div><div class="author">Bryant &amp; O'Hallaron</div></div></div>
+          </div>
+          <div class="warn">CSAPP is the single most important book for RE. Read it cover to cover. Do the labs (bomb lab, attack lab).</div>
+          <div class="topic-actions">
+            <button data-action="complete">Mark complete</button>
+            <button class="primary" data-action="quiz">Take test</button>
+          </div>
+          <div class="quiz" id="quiz-cs-prog"></div>
+        </div>
+      </div>
+
+      <div class="topic" id="cs-dsa" data-id="cs-dsa">
+        <div class="topic-head">
+          <h3>Data Structures &amp; Algorithms</h3>
+          <span class="badge intermediate level-badge">Intermediate</span>
+          <span class="chev">▶</span>
+        </div>
+        <div class="topic-body">
+          <p>You don't need to grind LeetCode forever — but you <em>do</em> need intuition for complexity and structure.</p>
+          <h4>Core structures (implement each from scratch in C)</h4>
+          <ul>
+            <li>Arrays, linked lists, dynamic arrays</li>
+            <li>Hash tables (with collision strategies)</li>
+            <li>Trees: BST, AVL, red-black, B-trees, tries, heaps</li>
+            <li>Graphs: adjacency list/matrix, BFS, DFS, Dijkstra, A*</li>
+          </ul>
+          <h4>Books</h4>
+          <div class="book-list">
+            <div class="book"><div><div class="title">Introduction to Algorithms (CLRS)</div><div class="author">Cormen, Leiserson, Rivest, Stein</div></div></div>
+            <div class="book"><div><div class="title">The Algorithm Design Manual</div><div class="author">Steven Skiena</div></div></div>
+            <div class="book"><div><div class="title">Grokking Algorithms</div><div class="author">Aditya Bhargava</div></div></div>
+          </div>
+          <div class="topic-actions">
+            <button data-action="complete">Mark complete</button>
+            <button class="primary" data-action="quiz">Take test</button>
+          </div>
+          <div class="quiz" id="quiz-cs-dsa"></div>
+        </div>
+      </div>
+
+      <div class="topic" id="cs-arch" data-id="cs-arch">
+        <div class="topic-head">
+          <h3>Computer Architecture &amp; Organization</h3>
+          <span class="badge intermediate level-badge">Intermediate</span>
+          <span class="chev">▶</span>
+        </div>
+        <div class="topic-body">
+          <p>The hardware that turns your C into electricity. Master this and assembly becomes obvious.</p>
+          <h4>Topics</h4>
+          <ul>
+            <li>Digital logic: gates, multiplexers, ALUs, flip-flops</li>
+            <li>ISA design: RISC vs CISC, the x86 lineage</li>
+            <li>Memory hierarchy: registers, caches, virtual memory, TLB</li>
+            <li>Pipelining, hazards, branch prediction</li>
+            <li>I/O: polling, interrupts, DMA</li>
+          </ul>
+          <h4>Books</h4>
+          <div class="book-list">
+            <div class="book"><div><div class="title">Computer Organization and Design</div><div class="author">Patterson &amp; Hennessy</div></div></div>
+            <div class="book"><div><div class="title">Computer Architecture: A Quantitative Approach</div><div class="author">Hennessy &amp; Patterson</div></div></div>
+            <div class="book"><div><div class="title">But How Do It Know?</div><div class="author">J. Clark Scott</div></div></div>
+          </div>
+          <div class="topic-actions">
+            <button data-action="complete">Mark complete</button>
+            <button class="primary" data-action="quiz">Take test</button>
+          </div>
+          <div class="quiz" id="quiz-cs-arch"></div>
+        </div>
+      </div>
+
+      <div class="topic" id="cs-os" data-id="cs-os">
+        <div class="topic-head">
+          <h3>Operating Systems</h3>
+          <span class="badge intermediate level-badge">Intermediate</span>
+          <span class="chev">▶</span>
+        </div>
+        <div class="topic-body">
+          <p>The runtime beneath every program. RE without OS knowledge is guesswork.</p>
+          <h4>Topics</h4>
+          <ul>
+            <li>Processes vs threads, scheduling, context switches</li>
+            <li>Virtual memory: paging, page tables, copy-on-write</li>
+            <li>Syscalls, user/kernel boundary, ring levels</li>
+            <li>File systems: FAT, NTFS, ext4, APFS</li>
+            <li>IPC: pipes, sockets, shared memory, RPC</li>
+            <li>Synchronization: mutexes, semaphores, deadlocks</li>
+          </ul>
+          <h4>Books</h4>
+          <div class="book-list">
+            <div class="book"><div><div class="title">Operating Systems: Three Easy Pieces</div><div class="author">Arpaci-Dusseau (free online)</div></div></div>
+            <div class="book"><div><div class="title">Modern Operating Systems</div><div class="author">Andrew Tanenbaum</div></div></div>
+            <div class="book"><div><div class="title">Linux Kernel Development</div><div class="author">Robert Love</div></div></div>
+            <div class="book"><div><div class="title">Windows Internals (7th ed)</div><div class="author">Yosifovich, Russinovich, Solomon, Ionescu</div></div></div>
+          </div>
+          <div class="topic-actions">
+            <button data-action="complete">Mark complete</button>
+            <button class="primary" data-action="quiz">Take test</button>
+          </div>
+          <div class="quiz" id="quiz-cs-os"></div>
+        </div>
+      </div>
+
+      <div class="topic" id="cs-net" data-id="cs-net">
+        <div class="topic-head">
+          <h3>Computer Networks</h3>
+          <span class="badge intermediate level-badge">Intermediate</span>
+          <span class="chev">▶</span>
+        </div>
+        <div class="topic-body">
+          <p>For RE of networked malware, license checks, and protocol reversing.</p>
+          <h4>Topics</h4>
+          <ul>
+            <li>OSI &amp; TCP/IP models, IPv4/IPv6, subnetting</li>
+            <li>TCP state machine, UDP, three-way handshake, congestion control</li>
+            <li>DNS, HTTP/1.1, HTTP/2, HTTP/3, TLS handshake</li>
+            <li>Wireshark proficiency</li>
+            <li>Sockets programming in C</li>
+          </ul>
+          <h4>Books</h4>
+          <div class="book-list">
+            <div class="book"><div><div class="title">Computer Networking: A Top-Down Approach</div><div class="author">Kurose &amp; Ross</div></div></div>
+            <div class="book"><div><div class="title">TCP/IP Illustrated (Vol 1)</div><div class="author">W. Richard Stevens</div></div></div>
+            <div class="book"><div><div class="title">The Tangled Web</div><div class="author">Michal Zalewski</div></div></div>
+          </div>
+          <div class="topic-actions">
+            <button data-action="complete">Mark complete</button>
+            <button class="primary" data-action="quiz">Take test</button>
+          </div>
+          <div class="quiz" id="quiz-cs-net"></div>
+        </div>
+      </div>
+
+      <div class="topic" id="cs-db" data-id="cs-db">
+        <div class="topic-head">
+          <h3>Databases</h3>
+          <span class="badge intermediate level-badge">Intermediate</span>
+          <span class="chev">▶</span>
+        </div>
+        <div class="topic-body">
+          <h4>Topics</h4>
+          <ul>
+            <li>Relational model, normalization (1NF–BCNF)</li>
+            <li>SQL: joins, indexes, query planning</li>
+            <li>B-trees, LSM-trees, write-ahead logging</li>
+            <li>ACID, transactions, isolation levels</li>
+          </ul>
+          <h4>Books</h4>
+          <div class="book-list">
+            <div class="book"><div><div class="title">Database System Concepts</div><div class="author">Silberschatz, Korth, Sudarshan</div></div></div>
+            <div class="book"><div><div class="title">Designing Data-Intensive Applications</div><div class="author">Martin Kleppmann</div></div></div>
+          </div>
+          <div class="topic-actions">
+            <button data-action="complete">Mark complete</button>
+            <button class="primary" data-action="quiz">Take test</button>
+          </div>
+          <div class="quiz" id="quiz-cs-db"></div>
+        </div>
+      </div>
+
+      <div class="topic" id="cs-se" data-id="cs-se">
+        <div class="topic-head">
+          <h3>Software Engineering &amp; Compilers</h3>
+          <span class="badge advanced level-badge">Advanced</span>
+          <span class="chev">▶</span>
+        </div>
+        <div class="topic-body">
+          <h4>Topics</h4>
+          <ul>
+            <li>Version control (git internals, not just usage)</li>
+            <li>Build systems: make, CMake, cargo</li>
+            <li>Compilers: lexing, parsing, AST, SSA, optimization passes</li>
+            <li>Linkers, loaders, name mangling</li>
+          </ul>
+          <h4>Books</h4>
+          <div class="book-list">
+            <div class="book"><div><div class="title">Compilers: Principles, Techniques, and Tools (Dragon Book)</div><div class="author">Aho, Lam, Sethi, Ullman</div></div></div>
+            <div class="book"><div><div class="title">Crafting a Compiler</div><div class="author">Fischer, Cytron, LeBlanc</div></div></div>
+            <div class="book"><div><div class="title">Linkers and Loaders</div><div class="author">John Levine</div></div></div>
+            <div class="book"><div><div class="title">The Pragmatic Programmer</div><div class="author">Hunt &amp; Thomas</div></div></div>
+          </div>
+          <div class="topic-actions">
+            <button data-action="complete">Mark complete</button>
+            <button class="primary" data-action="quiz">Take test</button>
+          </div>
+          <div class="quiz" id="quiz-cs-se"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="track" id="re">
+      <h2><span class="num">2.</span> Reverse Engineering</h2>
+      <p class="subtitle">From "what is a register" to unraveling obfuscated malware. This is the deep end.</p>
+
+      <div class="topic" id="re-asm" data-id="re-asm">
+        <div class="topic-head"><h3>Assembly Language Mastery</h3><span class="badge beginner level-badge">Beginner → Expert</span><span class="chev">▶</span></div>
+        <div class="topic-body">
+          <p>You <em>will</em> stare at assembly for hours. Get fluent.</p>
+          <h4>Phases</h4>
+          <ul>
+            <li><strong>x86 (32-bit):</strong> registers, calling conventions, stack frames</li>
+            <li><strong>x86-64:</strong> extended registers, Windows x64 vs System V ABI</li>
+            <li><strong>ARM/AArch64:</strong> phones, Macs, embedded</li>
+            <li><strong>Compiler idioms:</strong> recognize how common C constructs compile</li>
+          </ul>
+          <h4>Books &amp; resources</h4>
+          <div class="book-list">
+            <div class="book"><div><div class="title">Assembly Language (3rd ed)</div><div class="author">Kip Irvine</div></div></div>
+            <div class="book"><div><div class="title">Reversing: Secrets of Reverse Engineering</div><div class="author">Eldad Eilam</div></div></div>
+            <div class="book"><div><div class="title">Practical Malware Analysis</div><div class="author">Sikorski &amp; Honig</div></div></div>
+            <div class="book"><div><div class="title">x86-64 Assembly Language Programming with Ubuntu</div><div class="author">Ed Jorgensen</div></div></div>
+          </div>
+          <div class="tip">Compiler Explorer (godbolt.org) is your gym. Write C, look at the asm. Do this for 200 snippets.</div>
+          <div class="topic-actions">
+            <button data-action="complete">Mark complete</button>
+            <button class="primary" data-action="quiz">Take test</button>
+          </div>
+          <div class="quiz" id="quiz-re-asm"></div>
+        </div>
+      </div>
+
+      <div class="topic" id="re-tools" data-id="re-tools">
+        <div class="topic-head"><h3>The Toolchain</h3><span class="badge beginner level-badge">Beginner</span><span class="chev">▶</span></div>
+        <div class="topic-body">
+          <h4>Disassemblers / Decompilers</h4>
+          <ul>
+            <li><strong>Ghidra</strong> (NSA, free) — excellent decompiler, scripting in Java/Python</li>
+            <li><strong>IDA Free / Pro</strong> — industry standard</li>
+            <li><strong>Binary Ninja</strong> — modern, clean</li>
+            <li><strong>radare2 / Cutter</strong> — open source</li>
+          </ul>
+          <h4>Debuggers</h4>
+          <ul>
+            <li><strong>x64dbg</strong> — Windows, open source</li>
+            <li><strong>WinDbg</strong> — Windows kernel</li>
+            <li><strong>GDB + GEF/pwndbg</strong> — Linux</li>
+            <li><strong>lldb</strong> — macOS/iOS</li>
+          </ul>
+          <h4>Supporting tools</h4>
+          <ul>
+            <li>PE-bear, CFF Explorer, Detect It Easy (DIE)</li>
+            <li>Process Monitor, Process Hacker, HxD</li>
+            <li>Binwalk, strings, FLOSS, CAPA</li>
+          </ul>
+          <div class="topic-actions">
+            <button data-action="complete">Mark complete</button>
+            <button class="primary" data-action="quiz">Take test</button>
+          </div>
+          <div class="quiz" id="quiz-re-tools"></div>
+        </div>
+      </div>
+
+      <div class="topic" id="re-fmt" data-id="re-fmt">
+        <div class="topic-head"><h3>File Formats &amp; Binary Structure</h3><span class="badge intermediate level-badge">Intermediate</span><span class="chev">▶</span></div>
+        <div class="topic-body">
+          <h4>PE (Windows)</h4>
+          <ul>
+            <li>DOS stub, NT headers, sections</li>
+            <li>Import/Export Address Tables (IAT/EAT)</li>
+            <li>Relocations, TLS callbacks, resources</li>
+          </ul>
+          <h4>ELF (Linux)</h4>
+          <ul>
+            <li>Program headers vs section headers</li>
+            <li>PLT/GOT, dynamic linking</li>
+          </ul>
+          <h4>Mach-O (macOS/iOS)</h4>
+          <ul>
+            <li>Load commands, two-level namespace, dyld</li>
+          </ul>
+          <h4>Other</h4>
+          <ul>
+            <li>ZIP, 7z, CAB; PDF, OLE; firmware (UBI, JFFS2)</li>
+          </ul>
+          <h4>Books</h4>
+          <div class="book-list">
+            <div class="book"><div><div class="title">Windows PE</div><div class="author">Pietrek</div></div></div>
+            <div class="book"><div><div class="title">Learning Linux Binary Analysis</div><div class="author">Ryan "elfmaster" O'Neill</div></div></div>
+            <div class="book"><div><div class="title">The Mac Hacker's Handbook</div><div class="author">Miller, Blazakis, Esser, Iozzo, Weinmann</div></div></div>
+          </div>
+          <div class="topic-actions">
+            <button data-action="complete">Mark complete</button>
+            <button class="primary" data-action="quiz">Take test</button>
+          </div>
+          <div class="quiz" id="quiz-re-fmt"></div>
+        </div>
+      </div>
+
+      <div class="topic" id="re-os" data-id="re-os">
+        <div class="topic-head"><h3>OS Internals for Reverse Engineers</h3><span class="badge intermediate level-badge">Intermediate</span><span class="chev">▶</span></div>
+        <div class="topic-body">
+          <h4>Windows</h4>
+          <ul>
+            <li>PEB, TEB, KUSER_SHARED_DATA</li>
+            <li>NTDLL vs Win32</li>
+            <li>Heaps, handles, exceptions, SEH</li>
+          </ul>
+          <h4>Linux</h4>
+          <ul>
+            <li>glibc startup, _start → main</li>
+            <li>vDSO, auxv, AT_RANDOM</li>
+            <li>/proc/self/maps</li>
+          </ul>
+          <h4>Books</h4>
+          <div class="book-list">
+            <div class="book"><div><div class="title">Windows Internals (7th ed)</div><div class="author">Yosifovich et al.</div></div></div>
+            <div class="book"><div><div class="title">Rootkits: Subverting the Windows Kernel</div><div class="author">Hoglund &amp; Butler</div></div></div>
+            <div class="book"><div><div class="title">The Art of Memory Forensics</div><div class="author">Ligh, Case, Levy, Walters</div></div></div>
+          </div>
+          <div class="topic-actions">
+            <button data-action="complete">Mark complete</button>
+            <button class="primary" data-action="quiz">Take test</button>
+          </div>
+          <div class="quiz" id="quiz-re-os"></div>
+        </div>
+      </div>
+
+      <div class="topic" id="re-static" data-id="re-static">
+        <div class="topic-head"><h3>Static Analysis Methodology</h3><span class="badge intermediate level-badge">Intermediate</span><span class="chev">▶</span></div>
+        <div class="topic-body">
+          <h4>The workflow</h4>
+          <ul>
+            <li>Triage: file type, entropy, strings, imports</li>
+            <li>Identify entry point, find main</li>
+            <li>Map function boundaries, build call graph</li>
+            <li>Identify libraries (FLOSS, CAPA, YARA)</li>
+            <li>Annotate: rename, structure types, comment</li>
+          </ul>
+          <h4>Pattern recognition</h4>
+          <ul>
+            <li>Crypto constants (AES, CRC32, SHA)</li>
+            <li>Compiler idioms — MSVC vs GCC vs Clang</li>
+            <li>Generic tables, jump tables, vtables</li>
+          </ul>
+          <div class="topic-actions">
+            <button data-action="complete">Mark complete</button>
+            <button class="primary" data-action="quiz">Take test</button>
+          </div>
+          <div class="quiz" id="quiz-re-static"></div>
+        </div>
+      </div>
+
+      <div class="topic" id="re-dynamic" data-id="re-dynamic">
+        <div class="topic-head"><h3>Dynamic Analysis</h3><span class="badge intermediate level-badge">Intermediate</span><span class="chev">▶</span></div>
+        <div class="topic-body">
+          <ul>
+            <li>Sandboxing: any.run, Triage, CAPEv2</li>
+            <li>API hooking: API Monitor, frida, DLL injection</li>
+            <li>Tracing: Intel PIN, DynamoRIO, Frida stalker</li>
+            <li>Network: INetSim, Wireshark, Fakenet-NG</li>
+            <li>Patch-and-diff: change a byte, observe</li>
+          </ul>
+          <h4>Books</h4>
+          <div class="book-list">
+            <div class="book"><div><div class="title">The IDA Pro Book</div><div class="author">Chris Eagle</div></div></div>
+            <div class="book"><div><div class="title">Frida Handbook (free online)</div><div class="author">NowSecure</div></div></div>
+          </div>
+          <div class="topic-actions">
+            <button data-action="complete">Mark complete</button>
+            <button class="primary" data-action="quiz">Take test</button>
+          </div>
+          <div class="quiz" id="quiz-re-dynamic"></div>
+        </div>
+      </div>
+
+      <div class="topic" id="re-mal" data-id="re-mal">
+        <div class="topic-head"><h3>Malware Analysis &amp; Unpacking</h3><span class="badge advanced level-badge">Advanced</span><span class="chev">▶</span></div>
+        <div class="topic-body">
+          <h4>Unpacking</h4>
+          <ul>
+            <li>UPX, MPRESS, ASPack — learn signatures</li>
+            <li>Custom packers: OEP via hardware breakpoints</li>
+            <li>Dump with Scylla, reconstruct imports</li>
+          </ul>
+          <h4>Malware families to study</h4>
+          <ul>
+            <li>Loaders (Emotet, Dridex, IcedID)</li>
+            <li>RATs (Cobalt Strike, AsyncRAT, Quasar)</li>
+            <li>Stealers (RedLine, Raccoon, Vidar)</li>
+            <li>Ransomware (Conti, LockBit)</li>
+            <li>Rootkits and bootkits</li>
+          </ul>
+          <div class="warn">Never analyze live malware on a host you care about. Isolated VM, snapshots, no shared folders, fake network.</div>
+          <div class="topic-actions">
+            <button data-action="complete">Mark complete</button>
+            <button class="primary" data-action="quiz">Take test</button>
+          </div>
+          <div class="quiz" id="quiz-re-mal"></div>
+        </div>
+      </div>
+
+      <div class="topic" id="re-anti" data-id="re-anti">
+        <div class="topic-head"><h3>Anti-Reverse-Engineering &amp; Obfuscation</h3><span class="badge advanced level-badge">Advanced</span><span class="chev">▶</span></div>
+        <div class="topic-body">
+          <h4>Anti-debug</h4>
+          <ul>
+            <li>PEB->BeingDebugged, NtGlobalFlag, CheckRemoteDebuggerPresent</li>
+            <li>Timing checks: RDTSC, QueryPerformanceCounter</li>
+            <li>Exception-based: INT 2D, INT 3, single-step</li>
+            <li>VM detection: cpuid, registry, ACPI</li>
+          </ul>
+          <h4>Code obfuscation</h4>
+          <ul>
+            <li>Control-flow flattening, opaque predicates</li>
+            <li>MBA (mixed boolean-arithmetic)</li>
+            <li>Virtual machines (VMProtect, Themida)</li>
+            <li>String encryption, API hashing</li>
+          </ul>
+          <h4>Countermeasures</h4>
+          <ul>
+            <li>ScyllaHide, TitanHide</li>
+            <li>Manual unflattening, angr, Triton</li>
+            <li>D-810, NoMoreXOR</li>
+          </ul>
+          <div class="topic-actions">
+            <button data-action="complete">Mark complete</button>
+            <button class="primary" data-action="quiz">Take test</button>
+          </div>
+          <div class="quiz" id="quiz-re-anti"></div>
+        </div>
+      </div>
+
+      <div class="topic" id="re-advanced" data-id="re-advanced">
+        <div class="topic-head"><h3>Advanced Topics</h3><span class="badge expert level-badge">Expert</span><span class="chev">▶</span></div>
+        <div class="topic-body">
+          <ul>
+            <li><strong>Kernel RE:</strong> drivers, ETW, minifilters</li>
+            <li><strong>Hypervisor RE:</strong> VT-x, AMD-V, UEFI</li>
+            <li><strong>Mobile:</strong> iOS (objc_msgSend), Android (DEX/ART)</li>
+            <li><strong>Game RE:</strong> anti-cheat, protocol reversing</li>
+            <li><strong>Vulnerability research:</strong> fuzzing (AFL++), exploit dev</li>
+            <li><strong>Firmware/IoT:</strong> UART, JTAG, SPI flash</li>
+            <li><strong>Binary similarity:</strong> BinDiff, Diaphora</li>
+          </ul>
+          <h4>Books</h4>
+          <div class="book-list">
+            <div class="book"><div><div class="title">The Shellcoder's Handbook</div><div class="author">Koziol et al.</div></div></div>
+            <div class="book"><div><div class="title">Hacking: The Art of Exploitation</div><div class="author">Jon Erickson</div></div></div>
+            <div class="book"><div><div class="title">Android Hacker's Handbook</div><div class="author">Parmar et al.</div></div></div>
+            <div class="book"><div><div class="title">iOS Application Security</div><div class="author">David Thiel</div></div></div>
+          </div>
+          <div class="topic-actions">
+            <button data-action="complete">Mark complete</button>
+            <button class="primary" data-action="quiz">Take test</button>
+          </div>
+          <div class="quiz" id="quiz-re-advanced"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="track" id="ct">
+      <h2><span class="num">3.</span> Critical Thinking</h2>
+      <p class="subtitle">The meta-skill. Without it, you're just a pattern-matcher.</p>
+
+      <div class="topic" id="ct-logic" data-id="ct-logic">
+        <div class="topic-head"><h3>Formal &amp; Informal Logic</h3><span class="badge beginner level-badge">Beginner</span><span class="chev">▶</span></div>
+        <div class="topic-body">
+          <h4>Topics</h4>
+          <ul>
+            <li>Propositional &amp; predicate logic — validity, soundness, quantifiers</li>
+            <li>Truth tables, natural deduction, proof by contradiction</li>
+            <li>Modal logic (basics)</li>
+            <li>Argument structure: premises, conclusions, hidden assumptions</li>
+          </ul>
+          <h4>Books</h4>
+          <div class="book-list">
+            <div class="book"><div><div class="title">A Concise Introduction to Logic</div><div class="author">Hurley</div></div></div>
+            <div class="book"><div><div class="title">Logic: A Very Short Introduction</div><div class="author">Graham Priest</div></div></div>
+            <div class="book"><div><div class="title">Introduction to Logic</div><div class="author">Patrick Suppes</div></div></div>
+          </div>
+          <div class="topic-actions">
+            <button data-action="complete">Mark complete</button>
+            <button class="primary" data-action="quiz">Take test</button>
+          </div>
+          <div class="quiz" id="quiz-ct-logic"></div>
+        </div>
+      </div>
+
+      <div class="topic" id="ct-bias" data-id="ct-bias">
+        <div class="topic-head"><h3>Cognitive Biases &amp; Rhetorical Fallacies</h3><span class="badge beginner level-badge">Beginner</span><span class="chev">▶</span></div>
+        <div class="topic-body">
+          <h4>Biases to internalize</h4>
+          <ul>
+            <li>Confirmation bias</li>
+            <li>Anchoring</li>
+            <li>Availability heuristic</li>
+            <li>Sunk cost fallacy</li>
+            <li>Dunning-Kruger</li>
+          </ul>
+          <h4>Fallacies</h4>
+          <ul>
+            <li>Ad hominem, straw man, false dilemma, slippery slope</li>
+            <li>Begging the question, equivocation, post hoc</li>
+            <li>Appeal to authority/nature/popularity</li>
+          </ul>
+          <h4>Books</h4>
+          <div class="book-list">
+            <div class="book"><div><div class="title">Thinking, Fast and Slow</div><div class="author">Daniel Kahneman</div></div></div>
+            <div class="book"><div><div class="title">The Art of Thinking Clearly</div><div class="author">Rolf Dobelli</div></div></div>
+            <div class="book"><div><div class="title">Influence: The Psychology of Persuasion</div><div class="author">Robert Cialdini</div></div></div>
+            <div class="book"><div><div class="title">The Cognitive Bias Codex</div><div class="author">John Manoogian III</div></div></div>
+          </div>
+          <div class="topic-actions">
+            <button data-action="complete">Mark complete</button>
+            <button class="primary" data-action="quiz">Take test</button>
+          </div>
+          <div class="quiz" id="quiz-ct-bias"></div>
+        </div>
+      </div>
+
+      <div class="topic" id="ct-sci" data-id="ct-sci">
+        <div class="topic-head"><h3>Scientific Method &amp; Hypothesis Testing</h3><span class="badge intermediate level-badge">Intermediate</span><span class="chev">▶</span></div>
+        <div class="topic-body">
+          <ul>
+            <li>Falsifiability</li>
+            <li>Null hypothesis, p-values, type I/II errors</li>
+            <li>Bayesian reasoning</li>
+            <li>Reproducibility, replication crisis</li>
+            <li>Correlation ≠ causation</li>
+          </ul>
+          <h4>Books</h4>
+          <div class="book-list">
+            <div class="book"><div><div class="title">The Demon-Haunted World</div><div class="author">Carl Sagan</div></div></div>
+            <div class="book"><div><div class="title">The Structure of Scientific Revolutions</div><div class="author">Thomas Kuhn</div></div></div>
+            <div class="book"><div><div class="title">Fooled by Randomness</div><div class="author">Nassim Taleb</div></div></div>
+            <div class="book"><div><div class="title">Statistical Rethinking</div><div class="author">Richard McElreath</div></div></div>
+          </div>
+          <div class="topic-actions">
+            <button data-action="complete">Mark complete</button>
+            <button class="primary" data-action="quiz">Take test</button>
+          </div>
+          <div class="quiz" id="quiz-ct-sci"></div>
+        </div>
+      </div>
+
+      <div class="topic" id="ct-frame" data-id="ct-frame">
+        <div class="topic-head"><h3>Problem-Solving Frameworks</h3><span class="badge intermediate level-badge">Intermediate</span><span class="chev">▶</span></div>
+        <div class="topic-body">
+          <h4>Mental models (Munger's lattice)</h4>
+          <ul>
+            <li>Inversion</li>
+            <li>First principles</li>
+            <li>Second-order thinking</li>
+            <li>Map vs territory</li>
+            <li>Occam's razor</li>
+          </ul>
+          <h4>Books</h4>
+          <div class="book-list">
+            <div class="book"><div><div class="title">The Art of War</div><div class="author">Sun Tzu</div></div></div>
+            <div class="book"><div><div class="title">Poor Charlie's Almanack</div><div class="author">Charles Munger</div></div></div>
+            <div class="book"><div><div class="title">Mental Models: 30 Thinking Tools</div><div class="author">Peter Hollins</div></div></div>
+            <div class="book"><div><div class="title">The Pragmatic Programmer</div><div class="author">Hunt &amp; Thomas</div></div></div>
+          </div>
+          <div class="topic-actions">
+            <button data-action="complete">Mark complete</button>
+            <button class="primary" data-action="quiz">Take test</button>
+          </div>
+          <div class="quiz" id="quiz-ct-frame"></div>
+        </div>
+      </div>
+
+      <div class="topic" id="ct-rs" data-id="ct-rs">
+        <div class="topic-head"><h3>Reasoning Under Uncertainty &amp; Adversarial Settings</h3><span class="badge advanced level-badge">Advanced</span><span class="chev">▶</span></div>
+        <div class="topic-body">
+          <p>This is what separates an analyst from a guesser. RE is fundamentally adversarial reasoning.</p>
+          <ul>
+            <li>Red team mindset</li>
+            <li>Source criticism</li>
+            <li>Threat modeling — STRIDE, PASTA, attack trees</li>
+            <li>Decision theory: expected value, minimax regret</li>
+            <li>Epistemological humility</li>
+          </ul>
+          <h4>Books</h4>
+          <div class="book-list">
+            <div class="book"><div><div class="title">Thinking in Systems</div><div class="author">Donella Meadows</div></div></div>
+            <div class="book"><div><div class="title">The Black Swan</div><div class="author">Nassim Taleb</div></div></div>
+            <div class="book"><div><div class="title">Thinking in Bets</div><div class="author">Annie Duke</div></div></div>
+            <div class="book"><div><div class="title">The Craft of Intelligence</div><div class="author">Allen Dulles</div></div></div>
+          </div>
+          <div class="topic-actions">
+            <button data-action="complete">Mark complete</button>
+            <button class="primary" data-action="quiz">Take test</button>
+          </div>
+          <div class="quiz" id="quiz-ct-rs"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="track" id="practice">
+      <h2><span class="num">4.</span> Practice — Where Skill Becomes Real</h2>
+      <p class="subtitle">Reading is necessary. Doing is sufficient.</p>
+
+      <div class="topic">
+        <div class="topic-head"><h3>CTFs &amp; Wargames</h3><span class="badge intermediate level-badge">Ongoing</span><span class="chev">▶</span></div>
+        <div class="topic-body">
+          <ul>
+            <li><strong>RE-focused CTFs:</strong> crackmes.one, flare-on.com, HackTheBox</li>
+            <li><strong>All-around:</strong> picoCTF, OverTheWire, pwnable.kr, pwnable.tw</li>
+            <li><strong>Long-form:</strong> UIUCTF, DEFCON quals, GoogleCTF, HITCON</li>
+            <li><strong>Wargames:</strong> exploit-exercises, ROP Emporium</li>
+          </ul>
+          <h4>Drills</h4>
+          <ul>
+            <li>Daily: one crackme</li>
+            <li>Weekly: write up a solved challenge</li>
+            <li>Monthly: reimplement a technique</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="topic">
+        <div class="topic-head"><h3>Write-ups, Source Code, Reading</h3><span class="badge intermediate level-badge">Ongoing</span><span class="chev">▶</span></div>
+        <div class="topic-body">
+          <ul>
+            <li><strong>Blogs:</strong> 0xdf, John Hammond, OALabs, MalwareTech, Hex Rays</li>
+            <li><strong>Researchers:</strong> Alexandre Borges, Jonas Lykkegaard, stacksmashing</li>
+            <li><strong>Conferences:</strong> REcon, OffensiveCon, HITB, INFILTRATE, DEF CON, Black Hat</li>
+            <li><strong>Papers:</strong> USENIX Security, IEEE S&amp;P, NDSS, ACM CCS</li>
+            <li><strong>Source:</strong> leaked malware (Conti, LockBit), open-source tools (Ghidra, CAPA)</li>
+          </ul>
+          <div class="tip">After every CTF or analysis, write it up. Teaching forces clarity.</div>
+        </div>
+      </div>
+    </section>
+
+    <footer style="margin-top:48px; padding-top:24px; border-top:1px solid var(--border); color:var(--muted); font-size:0.85rem;">
+      <p>All progress, streak, hours, and todo data are stored in localStorage.</p>
+    </footer>
+  </main>
+</div>
+
+<script>
+/* ===== QUIZ DATA ===== */
+const QUIZZES = {
+'cs-math':[
+{q:"What is 17 mod 5?",opts:["2","3","4","5"],a:1,e:"17 = 3·5 + 2."},
+{q:"Which logical connective is true only when both operands are true?",opts:["OR","XOR","AND","NAND"],a:2,e:"AND requires both true."},
+{q:"Pigeonhole: socks from a 4-color drawer to guarantee a pair?",opts:["4","5","6","9"],a:1,e:"Worst case: 4 different. The 5th forces a match."},
+{q:"A tree with n nodes has exactly how many edges?",opts:["n","n-1","n+1","2n"],a:1,e:"Trees are connected and acyclic: n−1 edges."},
+{q:"Gödel's First Incompleteness Theorem states:",opts:["Every proof is finite","True-but-unprovable statements exist in any sufficiently expressive consistent system","All truths are provable","Every algorithm halts"],a:1,e:"Sufficiently expressive consistent systems are incomplete."}
+],
+'cs-prog':[
+{q:"<code>int *p = &amp;x;</code> does what?",opts:["Copy of x","Pointer to x","Allocates x","Dereferences x"],a:1,e:"&x takes the address."},
+{q:"<code>printf(\"%d\", 5 &amp; 3);</code> prints?",opts:["0","1","3","5"],a:1,e:"101 & 011 = 001 = 1."},
+{q:"Which CSAPP lab involves defusing a binary \"bomb\"?",opts:["Attack lab","Buffer lab","Bomb lab","Cache lab"],a:2,e:"The Bomb Lab."},
+{q:"RAII stands for?",opts:["Resource Acquisition Is Initialization","Random Access I/O Interface","Runtime Allocation Inline Implementation","Recursive Allocation In Iterators"],a:0,e:"Ties resource lifetime to object lifetime."},
+{q:"What is a use-after-free?",opts:["Free twice","Access after free","Forget to free","Free unallocated"],a:1,e:"Using a pointer after free() — often leads to RCE."}
+],
+'cs-dsa':[
+{q:"Hash table insert worst-case with good hash?",opts:["O(1)","O(log n)","O(n)","O(n log n)"],a:0,e:"Average O(1). Worst case only with degenerate hash."},
+{q:"Which sort is O(n log n) worst case AND stable?",opts:["Quicksort","Heapsort","Mergesort","Selection sort"],a:2,e:"Mergesort."},
+{q:"Dijkstra requires what?",opts:["All edges positive","All edges negative","Edges sorted","No requirements"],a:0,e:"Non-negative weights."},
+{q:"Red-black tree guarantees?",opts:["O(log n) worst-case","O(1) insert","No overhead","In-order not preserved"],a:0,e:"Self-balancing BSTs."}
+],
+'cs-arch':[
+{q:"TLB caches?",opts:["Virtual-to-physical address translations","Time-locked bus","Thread-local buffer","Type-length buffer"],a:0,e:"Recent page translations."},
+{q:"Cache line typically holds?",opts:["1 byte","1 word","64 bytes","1 page"],a:2,e:"Modern x86: 64 bytes."},
+{q:"RISC vs CISC?",opts:["RISC has variable-length instructions","RISC uses load/store","CISC always faster","RISC has more instructions"],a:1,e:"RISC restricts memory access to load/store."},
+{q:"Branch predictor?",opts:["Function pointer cache","Hardware that guesses branch outcomes","Debugger","Memory protection"],a:1,e:"Predicts to keep pipeline full."}
+],
+'cs-os':[
+{q:"COW optimizes?",opts:["Disk I/O","Process creation — pages shared until modified","Network","Scheduling"],a:1,e:"fork() shares pages until written."},
+{q:"Process vs thread?",opts:["Same","Processes share memory","Threads share address space","Threads always different cores"],a:2,e:"Threads share address space."},
+{q:"Deadlock requires?",opts:["Overheating","4 Coffman conditions","Too many threads","Too much RAM"],a:1,e:"Mutual exclusion, hold-and-wait, no preemption, circular wait."},
+{q:"Syscall is?",opts:["User-mode function","Controlled kernel entry via defined interface","Compiler intrinsic","User-space IRQ"],a:1,e:"User-kernel boundary."}
+],
+'cs-net':[
+{q:"TCP is OSI layer?",opts:["Network","Transport","Session","Application"],a:1,e:"Transport layer."},
+{q:"TCP handshake packets?",opts:["2","3","4","6"],a:1,e:"SYN, SYN-ACK, ACK."},
+{q:"TLS adds what TCP lacks?",opts:["Reliability","Confidentiality & authenticity","Routing","Flow control"],a:1,e:"Encryption + certs."},
+{q:"HTTPS port?",opts:["80","443","21","22"],a:1,e:"443."}
+],
+'cs-db':[
+{q:"ACID?",opts:["Atomicity, Consistency, Isolation, Durability","Access, Cache, Index, Disk","Atomic, Cached, Inlined, Distributed","Async, Concurrent, Idempotent, Durable"],a:0,e:"Transaction guarantees."},
+{q:"BCNF?",opts:["Index type","For every FD X→Y, X is a superkey","Backup format","Query language"],a:1,e:"Stronger than 3NF."},
+{q:"B-tree index?",opts:["Compression","Sorted for O(log n) lookups","Encrypts rows","Replicates data"],a:1,e:"Maintains sorted order."}
+],
+'cs-se':[
+{q:"Linker?",opts:["Source to machine code","Combines objects, resolves symbols","Optimizes loops","Parses"],a:1,e:"Produces executable."},
+{q:"Between parsing and codegen?",opts:["Lexing","Semantic analysis & IR","Linking","Packing"],a:1,e:"AST → SSA → codegen."},
+{q:"Name mangling?",opts:["Hashing for security","Encoding signatures for overloading","Encrypting symbols","Compressing debug info"],a:1,e:"C++ overload support."}
+],
+'re-asm':[
+{q:"x86-64 SysV first integer arg?",opts:["RAX","RCX","RDI","RSI"],a:2,e:"RDI, RSI, RDX, RCX, R8, R9."},
+{q:"x86 <code>leave</code>?",opts:["Returns","ESP=EBP, pop EBP","Halts","Clears regs"],a:1,e:"Restores frame."},
+{q:"ARM <code>BL</code>?",opts:["Branch & link, saves LR","Branch if less","Block load","Branch w/ literal"],a:0,e:"LR = PC+4, then branch."},
+{q:"MSVC <code>this</code> in ECX = ?",opts:["cdecl","stdcall","fastcall","thiscall"],a:3,e:"thiscall."},
+{q:"Why compiler asm is easier?",opts:["It isn't","Consistent idioms","Has comments","Hand-written simpler"],a:1,e:"Recognisable patterns."}
+],
+'re-tools':[
+{q:"Free NSA decompiler?",opts:["IDA","Ghidra","Binary Ninja","Hopper"],a:1,e:"Ghidra (2019)."},
+{q:"Scylla (x64dbg)?",opts:["Decompiler","Dumps process, rebuilds imports","Packer","VM detector"],a:1,e:"Import reconstruction."},
+{q:"Windows kernel debugger?",opts:["x64dbg","GDB","WinDbg","lldb"],a:2,e:"WinDbg."},
+{q:"Frida?",opts:["Disassembler","DBI with JS injection","Kernel driver","Fuzzer"],a:1,e:"Hook & modify at runtime."}
+],
+'re-fmt':[
+{q:"PE IAT at runtime?",opts:["Strings","Pointers to imported functions","File offsets","Section sizes"],a:1,e:"Resolved function addresses."},
+{q:"ELF lazy binding?",opts:[".text",".plt/.got",".data",".bss"],a:1,e:"PLT/GOT."},
+{q:"Mach-O two-level namespace?",opts:["Compression","Symbol name + library reference","Hashing","Encryption"],a:1,e:"Avoids collisions."},
+{q:"After PE DOS stub?",opts:["Sections","NT headers","Entry point","Resources"],a:1,e:"'PE\\0\\0' signature."}
+],
+'re-os':[
+{q:"PEB?",opts:["Process Environment Block","Protected Execution Block","Physical Extension Buffer","Page Entry Block"],a:0,e:"User-mode process info."},
+{q:"Linux vDSO?",opts:["Disk image","Kernel-mapped shared object for fast syscalls","Debugger","Syscall"],a:1,e:"Fast-path syscalls."},
+{q:"AT_RANDOM?",opts:["Random PIDs","16 bytes for stack canary etc.","Random file","/dev/urandom seed"],a:1,e:"Loader randomness."},
+{q:"SEH?",opts:["Simple Encryption Handler","Structured Exception Handling","Kernel API","Network protocol"],a:1,e:"Exception propagation."}
+],
+'re-static':[
+{q:"High entropy section?",opts:["Code","Packed/encrypted","Debug symbols","Resources"],a:1,e:"Compressed/encrypted → uniform bytes."},
+{q:"AES S-box starts?",opts:["63 7c 77 7b","ff ff ff ff","00 01 02 03","Random"],a:0,e:"Fixed by spec."},
+{q:"CAPA?",opts:["Decompiler","Capability reports (reads registry, sends HTTP, ...)","Memory layout","Compiler version"],a:1,e:"Behavior reporting."},
+{q:"Why rename functions?",opts:["Required","Persists annotations in DB","Speeds disassembler","Removes comments"],a:1,e:"Externalize mental model."}
+],
+'re-dynamic':[
+{q:"API hooking?",opts:["HTTP replacement","Intercepting calls (jump overwrite) to observe/alter","Sniffer","Optimization"],a:1,e:"Used by malware & analysts."},
+{q:"INetSim/Fakenet?",opts:["Speed VM","Simulate internet to contain malware","Encrypt samples","Bypass AV"],a:1,e:"Fake services."},
+{q:"Patch-and-diff?",opts:["Two binaries","Change a byte, observe","Diff source","Version control"],a:1,e:"Single-variable experiments."},
+{q:"PIN & Frida stalker?",opts:["Decompilers","DBI frameworks","Packers","Static analyzers"],a:1,e:"Per-instruction injection."}
+],
+'re-mal':[
+{q:"Find OEP of UPX binary?",opts:["Run it","HW breakpoint on UPX1 memory access","Decompile","Strings"],a:1,e:"Catch unpack completion."},
+{q:"IcedID is a:",opts:["Ransomware","Loader/broker","Stealer","Worm"],a:1,e:"First-stage loader."},
+{q:"VM snapshot purpose?",opts:["Save space","Restore clean state fast","Hide from AV","Speed analysis"],a:1,e:"Rollback hygiene."},
+{q:"Live malware analysis best practice?",opts:["Disable firewall","Isolated network, no shared folders, fake internet","Main workstation","USB for samples"],a:1,e:"Full isolation."}
+],
+'re-anti':[
+{q:"<code>PEB-&gt;BeingDebugged</code> checks?",opts:["Signed","Debugger attached","64-bit","DEP"],a:1,e:"Debugger presence."},
+{q:"CFF transforms code by?",opts:["Encrypting","Big switch-dispatched loop driven by state","Compiling","Packing"],a:1,e:"Dispatcher loop."},
+{q:"ScyllaHide?",opts:["File hider","Hides debugger from anti-debug","Encrypts binaries","Compresses logs"],a:1,e:"Anti-debug neutralizer."},
+{q:"angr?",opts:["Disassembler","Symbolic execution platform","Packer","Fuzzer"],a:1,e:"Symbolic paths."}
+],
+'re-advanced':[
+{q:"ETW?",opts:["Protocol","Kernel tracing facility used by EDRs","Debugger","FS filter"],a:1,e:"EDR telemetry."},
+{q:"AFL?",opts:["American Fuzzy Lop (fuzzer)","Advanced File Lister","Anti-Forensics Library","Apple Firmware Loader"],a:0,e:"Coverage-guided fuzzer."},
+{q:"iOS ObjC runtime helps RE because:",opts:["Encrypted","objc_msgSend with selectors enables easy hooking","Doesn't exist","Java"],a:1,e:"Selector dispatch."},
+{q:"BinDiff?",opts:["Source diff","Function-level binary similarity","Binary patching","Decompiler"],a:1,e:"Cluster & patch analysis."}
+],
+'ct-logic':[
+{q:"All humans mortal; Socrates human; ∴ Socrates mortal.",opts:["Valid & sound","Valid unsound","Invalid","Unsound only"],a:0,e:"Valid form (Barbara), true premises."},
+{q:"False dilemma?",opts:["Trick Q","Only 2 options presented when more exist","Proof","Fallacy-free"],a:1,e:"Artificial restriction."},
+{q:"'This sentence is false' shows?",opts:["Lying","Liar paradox","Proof","Cogito"],a:1,e:"Self-reference paradox."},
+{q:"Sound = ?",opts:["Valid + true premises","Loud","Valid only","True conclusion"],a:0,e:"Soundness = validity + truth."}
+],
+'ct-bias':[
+{q:"One shark story → fear sharks > driving.",opts:["Anchoring","Availability","Sunk cost","Dunning-Kruger"],a:1,e:"Vivid ≠ common."},
+{q:"Keep investing in doomed project.",opts:["Loss aversion","Sunk cost","Confirmation","Anchoring"],a:1,e:"Past cost irrelevant."},
+{q:"Doctor's nutrition opinion?",opts:["Ad hominem","Appeal to authority","False cause","Straw man"],a:1,e:"Cross-field authority."},
+{q:"Only read confirming articles?",opts:["Anchoring","Confirmation","Framing","Base rate"],a:1,e:"Confirmation bias."}
+],
+'ct-sci':[
+{q:"Scientific hypothesis must be?",opts:["Popular","Falsifiable","Beautiful","Convenient"],a:1,e:"Popper's falsifiability."},
+{q:"p = 0.03 means?",opts:["Null false","3% chance null true","3% chance of data this extreme if null true","97% alt true"],a:2,e:"Compatibility, not null probability."},
+{q:"Ice cream ↔ drowning correlation?",opts:["Ice cream causes drowning","Reverse causation","Confounder (heat)","Coincidence"],a:2,e:"Classic confounding."},
+{q:"Bayesian update needs?",opts:["Prior + evidence","Only evidence","No assumptions","Big data"],a:0,e:"Posterior ∝ likelihood × prior."}
+],
+'ct-frame':[
+{q:"Inversion works because?",opts:["Failures easier to enumerate","Negative","Munger","Guarantees success"],a:0,e:"Clearer failure modes."},
+{q:"First principles = ?",opts:["Mimic","Break to fundamentals, reason up","Analogies","Best practices"],a:1,e:"No analogy."},
+{q:"Second-order = ?",opts:["Cost","Effect of the effect","Probability","Public opinion"],a:1,e:"'And then what?'"},
+{q:"Occam: prefer hypothesis with?",opts:["Most assumptions","Fewest (all else equal)","Most authority","Most variables"],a:1,e:"Simplicity."}
+],
+'ct-rs':[
+{q:"STRIDE 'E'?",opts:["Execution","Elevation of Privilege","Encryption","Exfiltration"],a:1,e:"E = Elevation."},
+{q:"EV = ?",opts:["Cost","Outcome × probability","Risk","Variance"],a:1,e:"Σ(o × p)."},
+{q:"Attack tree?",opts:["FS","Hierarchical diagram of attack paths","Network diagram","Firewall rule"],a:1,e:"Decomposes attacker goals."},
+{q:"Epistemological humility = ?",opts:["Modesty","Track what you don't know & could be wrong about","Doubling down","Hedging"],a:1,e:"Know your limits."}
+]
+};
+
+/* ===== FUNNY COPY ===== */
+const COMPLETE_MSGS = [
+  "Another brick in the cracked foundation. 🧱",
+  "Your future self just high-fived past you.",
+  "The compiler respects you. So does the linker.",
+  "Plot twist: you actually understood it.",
+  "This is the way. Keep stacking.",
+  "Heghlu'meH QaQ jajvam. (Today is a good day to learn.)",
+  "10x engineer speedrun any% — new PB.",
+  "Brain cells: activated. Neurons: doing their thing.",
+  "Look at you, actually reading the docs. Elite.",
+  "Main character energy. Full send.",
+  "Achievement unlocked: student of the craft.",
+  "Oatmeal protocol: keep grinding, results are loading."
+];
+const PASS_MSGS = ["Test passed. The void nods approvingly. ✓","Strong. Now go explain it to someone else.","Brain.exe has stopped crashing.","The streak grows. The flame grows.","Seven days from now this will feel obvious."];
+const FAIL_MSGS = ["Close. The books are right there, patient and quiet.","Re-read the section. Answer is hiding.","Not a fail — a feedback loop. Iterate.","The flame waits."];
+const PERFECT_MSGS = ["PERFECT SCORE. The bits bow before you. 🏆","100%. Main character confirmed. 🧠✨","Flawless. The kernel respects you.","0xFF out of 0xFF. You absolute unit."];
+const TIMER_MSGS = ["Grind mode: ON. ⏱","The clock is ticking. Make it count.","Focus engaged. Compiler is jealous.","Time to become cracked. ⏱"];
+const STREAK_MILESTONES = {3:"🔥 3 days. The flame is awake.",7:"🔥 7 days. One full week. You're cooked.",14:"🔥 14 days. Habit forming.",30:"🔥 30 days. You are no longer a tourist.",50:"🔥 50 days. Statistically addicted.",100:"🔥 100 days. Hall of cracked.",365:"🔥 365 days. Legendary."};
+
+/* ===== STATE ===== */
+const STORAGE_KEY = 'cracked-roadmap-state';
+const KANBAN_KEY = 'cracked-roadmap-kanban';
+const BOOK_KEY = 'cracked-roadmap-books';
+const WT_KEY = 'cracked-roadmap-worktimer';
+let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+if (!state.done) state.done = {};
+if (!state.streak) state.streak = {current:0, longest:0, lastDate:null};
+if (!state.hours) state.hours = {};
+if (!state.completionLog) state.completionLog = {};
+if (!state.heatmapCompletions) state.heatmapCompletions = {};
+if (!state.pomoHours) state.pomoHours = {};
+if (!state.heatmapMode) state.heatmapMode = 'study';
+if (!state.booksRead) state.booksRead = {};
+
+let kanban = JSON.parse(localStorage.getItem(KANBAN_KEY) || '{"cards":[]}');
+if (!kanban.cards) kanban.cards = [];
+
+let books = JSON.parse(localStorage.getItem(BOOK_KEY) || '{}');
+
+let workTimer = JSON.parse(localStorage.getItem(WT_KEY) || 'null') || {
+  running: false,
+  mode: 'work',          // 'work' | 'break'
+  remainingMs: 25*60*1000,
+  cycles: 0,
+  workSecToday: 0,
+  workDay: null,
+  intervalId: null
+};
+
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  updateProgress();
+  updateStreak();
+  renderGrid();
+  updateStats();
+  updatePomoCard();
+  updateTimerDisplay();
+}
+function saveKanban() {
+  localStorage.setItem(KANBAN_KEY, JSON.stringify(kanban));
+}
+
+function today() {
+  const d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function daysBetween(a, b) {
+  return Math.round((new Date(b+'T00:00:00') - new Date(a+'T00:00:00')) / 86400000);
+}
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+/* ===== STREAK ===== */
+function updateStreak() {
+  const t = today();
+  const s = state.streak;
+  document.getElementById('streak-num').textContent = s.current;
+  document.getElementById('streak-longest').textContent = 'best: ' + s.longest;
+  const flame = document.getElementById('flame');
+  const todayEl = document.getElementById('streak-today');
+  if (s.lastDate === t) {
+    todayEl.innerHTML = '<span class="today-dot"></span>today';
+    flame.classList.add('pulse');
+  } else {
+    const diff = s.lastDate ? daysBetween(s.lastDate, t) : null;
+    flame.classList.remove('pulse');
+    if (diff === null) todayEl.innerHTML = '· not started';
+    else if (diff === 1) todayEl.innerHTML = '· check in today';
+    else todayEl.innerHTML = '· restart today';
+  }
+}
+function bumpStreak() {
+  const t = today();
+  const s = state.streak;
+  if (s.lastDate === t) return {newMilestone:false, current:s.current};
+  let newStreak;
+  if (!s.lastDate) newStreak = 1;
+  else {
+    const diff = daysBetween(s.lastDate, t);
+    if (diff === 1) newStreak = s.current + 1;
+    else if (diff > 1) newStreak = 1;
+    else newStreak = s.current;
+  }
+  s.current = newStreak;
+  s.longest = Math.max(s.longest, newStreak);
+  s.lastDate = t;
+  return {newMilestone: !!STREAK_MILESTONES[newStreak], milestoneMsg: STREAK_MILESTONES[newStreak], current: newStreak};
+}
+
+/* ===== PROGRESS ===== */
+function updateProgress() {
+  const done = Object.keys(state.done).filter(k => state.done[k]).length;
+  const total = document.querySelectorAll('[data-id]').length;
+  const readBooks = Object.values(state.booksRead || {}).filter(Boolean).length;
+  const totalBooks = document.querySelectorAll('.book-check').length;
+  const overallDone = done + readBooks;
+  const overallTotal = total + totalBooks;
+  const pct = overallTotal > 0 ? (overallDone / overallTotal * 100) : 0;
+  document.getElementById('overall-bar').style.width = pct + '%';
+  document.getElementById('overall-stats').textContent =
+    done + ' / ' + total + ' topics · ' + readBooks + ' / ' + totalBooks + ' books';
+}
+
+/* ===== TIMER ===== */
+let timerState = { running: false, startedAt: null };
+function updateTimerDisplay() {
+  const t = today();
+  const baseHours = state.hours[t] || 0;
+  let totalHours = baseHours;
+  if (timerState.running && timerState.startedAt) {
+    totalHours += (Date.now() - timerState.startedAt) / 3600000;
+  }
+  const totalSec = Math.floor(totalHours * 3600);
+  const h = String(Math.floor(totalSec / 3600)).padStart(2,'0');
+  const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2,'0');
+  const s = String(totalSec % 60).padStart(2,'0');
+  document.getElementById('timer-display').textContent = h+':'+m+':'+s;
+}
+function toggleTimer() {
+  const btn = document.getElementById('timer-btn');
+  if (timerState.running) {
+    const t = today();
+    const elapsed = (Date.now() - timerState.startedAt) / 3600000;
+    state.hours[t] = (state.hours[t] || 0) + elapsed;
+    save();
+    timerState.running = false;
+    timerState.startedAt = null;
+    btn.textContent = '▶ Start';
+    btn.classList.remove('running');
+    showToast('Timer paused. Logged ' + (elapsed*60).toFixed(1) + ' min.');
+  } else {
+    timerState.running = true;
+    timerState.startedAt = Date.now();
+    btn.textContent = '⏸ Pause';
+    btn.classList.add('running');
+    showToast(TIMER_MSGS[Math.floor(Math.random()*TIMER_MSGS.length)]);
+    timerLoop();
+  }
+}
+function resetTimerToday() {
+  if (!confirm("Reset today's timer to 0?")) return;
+  const t = today();
+  state.hours[t] = 0;
+  timerState.startedAt = timerState.running ? Date.now() : null;
+  save();
+  showToast('Timer reset.');
+}
+let timerLoopRunning = false;
+function timerLoop() {
+  if (timerLoopRunning) return;
+  timerLoopRunning = true;
+  function step() {
+    updateTimerDisplay();
+    if (timerState.running) requestAnimationFrame(step);
+    else timerLoopRunning = false;
+  }
+  step();
+}
+
+/* Returns hours for a date including live work-timer progress (today only). */
+function effectiveHours(ds) {
+  let h = state.hours[ds] || 0;
+  if (ds === today() && workTimer.running && workTimer.mode === 'work') {
+    const elapsedMs = WT_WORK_MS - workTimer.remainingMs;
+    h += elapsedMs / 3600000;
+  }
+  return h;
+}
+/* Same, but only Pomodoro-originated hours. */
+function effectivePomoHours(ds) {
+  let h = state.pomoHours[ds] || 0;
+  if (ds === today() && workTimer.running && workTimer.mode === 'work') {
+    const elapsedMs = WT_WORK_MS - workTimer.remainingMs;
+    h += elapsedMs / 3600000;
+  }
+  return h;
+}
+
+/* ===== ACTIVITY GRID ===== */
+function levelFromHours(h) {
+  let lvl = 0;
+  if (h > 0) lvl = 1;
+  if (h >= 0.5) lvl = 2;
+  if (h >= 1) lvl = 3;
+  if (h >= 2) lvl = 4;
+  return lvl;
+}
+
+function renderGrid() {
+  const grid = document.getElementById('activity-grid');
+  grid.innerHTML = '';
+  const todayDate = new Date();
+  const endDate = new Date(todayDate);
+  const startDate = new Date(todayDate);
+  startDate.setDate(startDate.getDate() - 52*7);
+  const startDay = startDate.getDay();
+  startDate.setDate(startDate.getDate() - startDay);
+
+  const todayStr = today();
+  const mode = state.heatmapMode || 'study';
+  const cells = [];
+  for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate()+1)) {
+    const ds = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const studyH = effectiveHours(ds);
+    const pomoH  = effectivePomoHours(ds);
+    const cell = document.createElement('div');
+    cell.className = 'activity-cell' + (ds === todayStr ? ' today' : '');
+    cell.dataset.date = ds;
+    cell.dataset.studyHours = studyH;
+    cell.dataset.pomoHours  = pomoH;
+    // Reset any inline background from a previous mode
+    cell.style.background = '';
+    cell.style.borderColor = '';
+
+    if (mode === 'study') {
+      const lvl = levelFromHours(studyH);
+      if (lvl) cell.classList.add('lvl-'+lvl);
+    } else if (mode === 'pomo') {
+      const lvl = levelFromHours(pomoH);
+      if (lvl) cell.classList.add('lvl-p'+lvl);
+    } else { // both — diagonal split, each triangle colored by its own intensity
+      const lvlS = levelFromHours(studyH);
+      const lvlP = levelFromHours(pomoH);
+      const studyColors = ['#1a1815', '#3d342a', '#5e4a35', '#8a6a48', '#c9a96e'];
+      const pomoColors  = ['#1a1815', '#2a3a2d', '#3e5a44', '#5a8060', '#7fb069'];
+      const cS = studyColors[lvlS];
+      const cP = pomoColors[lvlP];
+      // Lower-right triangle = study color, upper-left triangle = pomodoro color.
+      // We layer two linear-gradients that meet at 50% 50%.
+      if (lvlS || lvlP) {
+        cell.style.background =
+          'linear-gradient(45deg, ' + cP + ' 49.9%, transparent 50%),' +
+          'linear-gradient(45deg, transparent 50%, ' + cS + ' 50.1%)';
+        cell.style.borderColor = 'transparent';
+      }
+    }
+
+    const completedTopics = (state.completionLog[ds] || []).length;
+    const completedCards  = kanban.cards.filter(c => c.status === 'done' && c.completedAt && c.completedAt.startsWith(ds)).length;
+    const completedSubs   = (state.subCompletionLog && state.subCompletionLog[ds]) || 0;
+    const bookPages       = (state.bookLog && state.bookLog[ds]) || 0;
+    const totalCompletions = completedTopics + completedCards + completedSubs + (bookPages > 0 ? 1 : 0);
+    if (totalCompletions > 0) cell.classList.add('has-completions');
+    cells.push(cell);
+  }
+  cells.forEach(c => grid.appendChild(c));
+
+  grid.querySelectorAll('.activity-cell').forEach(cell => {
+    cell.addEventListener('mouseenter', e => showTip(e, cell));
+    cell.addEventListener('mousemove', e => moveTip(e));
+    cell.addEventListener('mouseleave', hideTip);
+    cell.addEventListener('click', () => editCell(cell));
+  });
+
+  // Update legend to match mode
+  const legend = document.getElementById('grid-legend');
+  if (legend) {
+    const bothColors = (mode === 'both');
+    const usePomo = (mode === 'pomo');
+    const swatches = [
+      ['var(--bg)', '1px solid var(--border)'],
+      [usePomo ? '#2a3a2d' : '#3d342a', ''],
+      [usePomo ? '#3e5a44' : '#5e4a35', ''],
+      [usePomo ? '#5a8060' : '#8a6a48', ''],
+      [usePomo ? '#7fb069' : '#c9a96e', '']
+    ];
+    const sw = legend.querySelectorAll('.sw');
+    sw.forEach((s, i) => {
+      if (i === 0) {
+        s.style.background = swatches[0][0];
+        s.style.border = swatches[0][1];
+        s.style.backgroundImage = 'none';
+      } else if (i <= 4) {
+        s.style.background = swatches[i][0];
+        s.style.border = 'none';
+        s.style.backgroundImage = 'none';
+      } else if (i === 5) {
+        // the "completions" swatch
+        if (bothColors) {
+          s.style.background =
+            'linear-gradient(45deg, #2a3a2d 49.9%, transparent 50%),' +
+            'linear-gradient(45deg, transparent 50%, #3d342a 50.1%)';
+        } else {
+          s.style.background = usePomo ? '#2a3a2d' : '#3d342a';
+        }
+      }
+    });
+  }
+}
+
+function showTip(e, cell) {
+  const tip = document.getElementById('tip-box');
+  const ds = cell.dataset.date;
+  const sH = parseFloat(cell.dataset.studyHours || 0);
+  const pH = parseFloat(cell.dataset.pomoHours || 0);
+  const d = new Date(ds + 'T00:00:00');
+  const formatted = d.toLocaleDateString(undefined, {weekday:'short', month:'short', day:'numeric', year:'numeric'});
+  let hrs;
+  const mode = state.heatmapMode || 'study';
+  if (mode === 'pomo') {
+    hrs = pH === 0 ? 'No pomodoro time' : pH.toFixed(2) + ' hours of pomodoro';
+  } else if (mode === 'both') {
+    hrs = 'Study: ' + sH.toFixed(2) + 'h · Pomodoro: ' + pH.toFixed(2) + 'h';
+  } else {
+    hrs = sH === 0 ? 'No hours' : sH.toFixed(2) + ' hours';
+  }
+
+  // Completed topics on this day
+  let completedHTML = '';
+  if (state.completionLog[ds] && state.completionLog[ds].length) {
+    completedHTML += '<span class="tip-completed">✓ Topics: ' +
+      state.completionLog[ds].map(id => escapeHtml(id.replace(/-/g,' '))).join(', ') + '</span>';
+  }
+
+  // Kanban cards completed on this day
+  const dayCards = kanban.cards.filter(c => c.status === 'done' && c.completedAt && c.completedAt.startsWith(ds));
+  if (dayCards.length) {
+    completedHTML += '<span class="tip-completed">✓ Cards: ' +
+      dayCards.map(c => escapeHtml(c.title)).join(', ') + '</span>';
+  }
+
+  // Subtasks completed on this day
+  if (state.subCompletionLog && state.subCompletionLog[ds]) {
+    completedHTML += '<span class="tip-completed">✓ ' + state.subCompletionLog[ds] + ' subtask(s)</span>';
+  }
+
+  // Book pages read on this day
+  if (state.bookLog && state.bookLog[ds]) {
+    completedHTML += '<span class="tip-completed">📖 ' + state.bookLog[ds] + ' pages read</span>';
+  }
+
+  tip.innerHTML = '<strong>' + formatted + '</strong><br>' + hrs + (ds === today() ? ' · today' : '') + completedHTML;
+  tip.style.display = 'block';
+  moveTip(e);
+}
+function moveTip(e) {
+  const tip = document.getElementById('tip-box');
+  const x = e.clientX + 14;
+  const y = e.clientY + 14;
+  const rect = tip.getBoundingClientRect();
+  tip.style.left = Math.min(x, window.innerWidth - rect.width - 20) + 'px';
+  tip.style.top = Math.min(y, window.innerHeight - rect.height - 20) + 'px';
+}
+function hideTip() {
+  document.getElementById('tip-box').style.display = 'none';
+}
+function editCell(cell) {
+  const ds = cell.dataset.date;
+  const cur = state.hours[ds] || 0;
+  const input = prompt('Hours studied on ' + ds + ':', cur.toFixed(2));
+  if (input === null) return;
+  const val = parseFloat(input);
+  if (isNaN(val) || val < 0) { alert('Enter a non-negative number.'); return; }
+  state.hours[ds] = val;
+  save();
+  showToast('Set ' + ds + ' → ' + val.toFixed(2) + 'h');
+}
+
+function updateStats() {
+  const t = today();
+  const mode = state.heatmapMode || 'study';
+  const labels = {
+    study: ['study', state.hours, effectiveHours],
+    pomo:  ['pomodoro', state.pomoHours, effectivePomoHours]
+  };
+  const [label, src, liveFn] = labels[mode] || labels.study;
+
+  // Today + week + month + all-time
+  const total = Object.values(src).reduce((a,b) => a+b, 0);
+  let todayH = liveFn(t);
+  document.getElementById('stat-today').textContent = todayH.toFixed(1) + 'h';
+  document.getElementById('stat-week').textContent = sumRangeMode(7, liveFn).toFixed(1) + 'h';
+  document.getElementById('stat-month').textContent = sumRangeMode(30, liveFn).toFixed(1) + 'h';
+  document.getElementById('stat-total').textContent = total.toFixed(1) + 'h';
+  document.querySelectorAll('[data-stat-label]').forEach(el => {
+    el.textContent = label + ' · ' + el.dataset.statLabel;
+  });
+
+  // Pomodoro-specific row (always shows pomo data regardless of mode)
+  let pomoH = effectivePomoHours(t);
+  const cycles = Math.floor(pomoH / (WT_WORK_MS / 3600000));
+  document.getElementById('stat-today-work').textContent = pomoH.toFixed(1) + 'h';
+  document.getElementById('stat-today-pomo').textContent = cycles;
+}
+function sumRange(days) {
+  let sum = 0;
+  const now = new Date();
+  for (let i = 0; i < days; i++) {
+    const d = new Date(now);
+    d.setDate(d.getDate() - i);
+    const ds = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    sum += state.hours[ds] || 0;
+  }
+  return sum;
+}
+function sumRangeMode(days, liveFn) {
+  let sum = 0;
+  const now = new Date();
+  for (let i = 0; i < days; i++) {
+    const d = new Date(now);
+    d.setDate(d.getDate() - i);
+    const ds = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    sum += liveFn(ds);
+  }
+  return sum;
+}
+
+/* Pomodoro summary card */
+function fmtHm(h) {
+  const totalMin = Math.floor(h * 60);
+  const hh = Math.floor(totalMin / 60);
+  const mm = totalMin % 60;
+  return hh + 'h ' + mm + 'm';
+}
+function updatePomoCard() {
+  const t = today();
+  // Today's cycles: count work sessions completed today (best-effort — use pomoHours / 25min)
+  const storedH = state.pomoHours[t] || 0;
+  let liveH = 0;
+  if (workTimer.running && workTimer.mode === 'work' && workTimer.workDay === t) {
+    liveH = (WT_WORK_MS - workTimer.remainingMs) / 3600000;
+  }
+  const totalH = storedH + liveH;
+  const cycles = Math.floor(totalH / (WT_WORK_MS / 3600000));
+  document.getElementById('pomo-cycles').textContent = cycles;
+  document.getElementById('pomo-cycles-num').textContent = cycles;
+  document.getElementById('pomo-work-time').textContent = fmtHm(totalH);
+  document.getElementById('pomo-study-time').textContent = fmtHm(effectiveHours(t));
+}
+
+/* ===== TOPICS ===== */
+function applyState() {
+  document.querySelectorAll('[data-id]').forEach(el => {
+    const id = el.dataset.id;
+    if (state.done[id]) {
+      el.classList.add('done');
+      const btn = el.querySelector('[data-action="complete"]');
+      if (btn) {
+        btn.textContent = '✓ Completed';
+        btn.classList.add('done');
+      }
+    }
+  });
+}
+
+/* ===== Per-topic progress + book checklist ===== */
+function setupTopicProgress() {
+  document.querySelectorAll('.topic[data-id]').forEach(topic => {
+    if (topic.dataset.progressInit) return;
+    topic.dataset.progressInit = '1';
+
+    const head = topic.querySelector('.topic-head');
+    if (!head) return;
+
+    // Inject the progress block (before the badge, after the title)
+    const prog = document.createElement('div');
+    prog.className = 'topic-progress';
+    prog.innerHTML = `
+      <span class="tp-pct">0%</span>
+      <div class="tp-bar"><div></div></div>
+      <span class="tp-count">0/0</span>
+    `;
+    head.appendChild(prog);
+
+    // Wrap each book in a checkbox row
+    const bookList = topic.querySelector('.book-list');
+    if (bookList) {
+      bookList.classList.add('book-list');
+      bookList.querySelectorAll(':scope > .book').forEach((bookEl, i) => {
+        if (bookEl.dataset.bookInit) return;
+        bookEl.dataset.bookInit = '1';
+        const titleEl = bookEl.querySelector('.title');
+        const authorEl = bookEl.querySelector('.author');
+        const title = titleEl ? titleEl.textContent.trim() : '';
+        const author = authorEl ? authorEl.textContent.trim() : '';
+        const bkKey = makeBookKey(title, author);
+        if (!state.booksRead) state.booksRead = {};
+
+        const wrap = document.createElement('div');
+        wrap.className = 'book-check' + (state.booksRead[bkKey] ? ' read' : '');
+        wrap.innerHTML = `
+          <input type="checkbox" data-bk-read ${state.booksRead[bkKey] ? 'checked' : ''} />
+          <div class="bc-text">
+            <div class="title">${escapeHtml(title)}</div>
+            ${author ? '<div class="author">' + escapeHtml(author) + '</div>' : ''}
+          </div>
+        `;
+        // Replace bookEl in-place so position is preserved
+        bookEl.replaceWith(wrap);
+
+        const cb = wrap.querySelector('input[type="checkbox"]');
+        cb.addEventListener('change', () => {
+          state.booksRead[bkKey] = cb.checked;
+          wrap.classList.toggle('read', cb.checked);
+          save();
+          updateTopicProgress(topic);
+          updateProgress(); // overall bar depends on book completion too
+          showToast(cb.checked ? 'Book marked as read' : 'Book unmarked');
+        });
+      });
+    }
+
+    updateTopicProgress(topic);
+  });
+}
+
+function updateTopicProgress(topic) {
+  const id = topic.dataset.id;
+  const totalBooks = topic.querySelectorAll('.book-check').length;
+  const readBooks = topic.querySelectorAll('.book-check.read').length;
+  // "Done" topics count as 100%, partial credit from books read
+  const isDone = state.done[id] ? 1 : 0;
+  const totalItems = totalBooks + 1; // 1 for the topic itself
+  const completed = readBooks + isDone;
+  const pct = totalItems > 0 ? Math.round((completed / totalItems) * 100) : (isDone ? 100 : 0);
+  const pctEl = topic.querySelector('.tp-pct');
+  const barEl = topic.querySelector('.tp-bar > div');
+  const cntEl = topic.querySelector('.tp-count');
+  if (pctEl) pctEl.textContent = pct + '%';
+  if (barEl) barEl.style.width = pct + '%';
+  if (cntEl) cntEl.textContent = completed + '/' + totalItems;
+}
+
+document.addEventListener('click', e => {
+  const head = e.target.closest('.topic-head');
+  if (head) {
+    const topic = head.closest('.topic');
+    if (topic) { topic.classList.toggle('open'); return; }
+  }
+  const btn = e.target.closest('button[data-action]');
+  if (btn) {
+    const action = btn.dataset.action;
+    const topic = btn.closest('.topic');
+    const id = topic ? topic.dataset.id : null;
+    if (!id) return;
+    if (action === 'complete') markDone(id, btn);
+    else if (action === 'quiz') startQuiz(id);
+  }
+});
+
+function markDone(id, btn) {
+  const wasDone = !!state.done[id];
+  state.done[id] = !wasDone;
+  const t = today();
+  if (state.done[id]) {
+    if (!state.completionLog[t]) state.completionLog[t] = [];
+    if (!state.completionLog[t].includes(id)) state.completionLog[t].push(id);
+  } else {
+    if (state.completionLog[t]) state.completionLog[t] = state.completionLog[t].filter(x => x !== id);
+  }
+  save();
+  if (state.done[id]) {
+    btn.textContent = '✓ Completed';
+    btn.classList.add('done');
+    btn.closest('.topic').classList.add('done');
+    const streakInfo = bumpStreak();
+    save();
+    fireConfetti();
+    const msg = COMPLETE_MSGS[Math.floor(Math.random()*COMPLETE_MSGS.length)];
+    if (streakInfo.newMilestone) showToast(streakInfo.milestoneMsg + ' · ' + msg);
+    else {
+      const prefix = streakInfo.current > 1 ? '🔥 ' + streakInfo.current + ' days · ' : '';
+      showToast(prefix + msg);
+    }
+  } else {
+    btn.textContent = 'Mark complete';
+    btn.classList.remove('done');
+    btn.closest('.topic').classList.remove('done');
+  }
+  // Refresh this topic's progress bar
+  const topic = btn.closest('.topic');
+  if (topic) updateTopicProgress(topic);
+}
+
+function resetAll() {
+  if (confirm('Reset all progress, streak, hours, and kanban data?')) {
+    state = {done:{}, streak:{current:0,longest:0,lastDate:null}, hours:{}, completionLog:{}};
+    kanban = {cards:[]};
+    timerState = {running:false, startedAt:null};
+    document.getElementById('timer-btn').textContent = '▶ Start';
+    document.getElementById('timer-btn').classList.remove('running');
+    save();
+    saveKanban();
+    location.reload();
+  }
+}
+
+/* ===== QUIZ ===== */
+function startQuiz(id) {
+  const container = document.getElementById('quiz-' + id);
+  const questions = QUIZZES[id];
+  if (!questions) return;
+  if (container.classList.contains('show')) { container.classList.remove('show'); return; }
+  let html = '<h4>Test: ' + id.replace(/-/g,' ').toUpperCase() + '</h4>';
+  html += '<p class="meta">' + questions.length + ' questions. Score 70%+ to pass.</p>';
+  questions.forEach((q, i) => {
+    html += '<div class="question" data-q="' + i + '"><div class="q-text"><span class="num">Q' + (i+1) + '.</span> ' + q.q + '</div>';
+    q.opts.forEach((opt, j) => {
+      html += '<label class="option"><input type="radio" name="q' + id + '_' + i + '" value="' + j + '"> ' + opt + '</label>';
+    });
+    html += '<div class="explanation" data-exp="' + i + '">' + q.e + '</div></div>';
+  });
+  html += '<div class="quiz-actions"><button class="primary" data-quiz-action="submit" data-quiz-id="' + id + '">Submit</button><button data-quiz-action="reveal" data-quiz-id="' + id + '">Show answers</button><button data-quiz-action="close" data-quiz-id="' + id + '">Close</button></div>';
+  html += '<div class="quiz-result" id="result-' + id + '" style="display:none"></div>';
+  container.innerHTML = html;
+  container.classList.add('show');
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-quiz-action]');
+  if (!b) return;
+  const action = b.dataset.quizAction;
+  const id = b.dataset.quizId;
+  if (action === 'submit') submitQuiz(id);
+  else if (action === 'reveal') revealQuiz(id);
+  else if (action === 'close') document.getElementById('quiz-' + id).classList.remove('show');
+});
+
+function submitQuiz(id) {
+  const questions = QUIZZES[id];
+  const container = document.getElementById('quiz-' + id);
+  let correct = 0;
+  questions.forEach((q, i) => {
+    const selected = container.querySelector('input[name="q' + id + '_' + i + '"]:checked');
+    const opts = container.querySelectorAll('[data-q="' + i + '"] .option');
+    opts.forEach((o, j) => {
+      if (j === q.a) o.classList.add('correct');
+      if (selected && parseInt(selected.value) === j && j !== q.a) o.classList.add('wrong');
+    });
+    if (selected && parseInt(selected.value) === q.a) correct++;
+    container.querySelector('[data-exp="' + i + '"]').style.display = 'block';
+  });
+  const pct = Math.round(correct / questions.length * 100);
+  const result = document.getElementById('result-' + id);
+  result.style.display = 'block';
+  result.className = 'quiz-result ' + (pct >= 70 ? 'pass' : 'fail');
+  let msg;
+  if (pct === 100) { msg = PERFECT_MSGS[Math.floor(Math.random()*PERFECT_MSGS.length)]; fireConfetti(true); }
+  else if (pct >= 70) { msg = PASS_MSGS[Math.floor(Math.random()*PASS_MSGS.length)]; fireConfetti(); }
+  else { msg = FAIL_MSGS[Math.floor(Math.random()*FAIL_MSGS.length)]; }
+  bumpStreak(); save();
+  result.innerHTML = '<strong>' + correct + ' / ' + questions.length + ' (' + pct + '%)</strong><span class="msg">' + msg + '</span>';
+  showToast(msg);
+}
+function revealQuiz(id) {
+  const questions = QUIZZES[id];
+  const container = document.getElementById('quiz-' + id);
+  questions.forEach((q, i) => {
+    const opts = container.querySelectorAll('[data-q="' + i + '"] .option');
+    opts.forEach((o, j) => { if (j === q.a) o.classList.add('reveal'); });
+    container.querySelector('[data-exp="' + i + '"]').style.display = 'block';
+  });
+}
+
+/* ===== TOAST ===== */
+let toastTimer = null;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.innerHTML = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 4500);
+}
+
+/* ===== CONFETTI ===== */
+const canvas = document.getElementById('confetti-canvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+let confettiAnimating = false;
+function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+window.addEventListener('resize', resizeCanvas); resizeCanvas();
+const COLORS = ['#d97757','#c9a96e','#7fb069','#f5efe4','#c97064','#d4a574'];
+function fireConfetti(extra) {
+  const count = extra ? 180 : 90;
+  const ox = window.innerWidth/2, oy = window.innerHeight/2;
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const v = 4 + Math.random() * 8;
+    particles.push({
+      x: ox + (Math.random()-0.5)*80, y: oy + (Math.random()-0.5)*40,
+      vx: Math.cos(a)*v, vy: Math.sin(a)*v - 4, gravity: 0.18,
+      size: 4 + Math.random()*6, color: COLORS[Math.floor(Math.random()*COLORS.length)],
+      rotation: Math.random()*Math.PI*2, rotSpeed: (Math.random()-0.5)*0.3,
+      life: 1, decay: 0.008 + Math.random()*0.005, shape: Math.random()<0.3?'star':'rect'
+    });
+  }
+  if (!confettiAnimating) { confettiAnimating = true; requestAnimationFrame(updateConfetti); }
+}
+function drawStar(c, x, y, r) {
+  c.beginPath();
+  for (let i = 0; i < 5; i++) {
+    const a = (i/5)*Math.PI*2 - Math.PI/2;
+    const a2 = ((i+0.5)/5)*Math.PI*2 - Math.PI/2;
+    c.lineTo(x + Math.cos(a)*r, y + Math.sin(a)*r);
+    c.lineTo(x + Math.cos(a2)*r*0.45, y + Math.sin(a2)*r*0.45);
+  }
+  c.closePath();
+}
+function updateConfetti() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles = particles.filter(p => p.life > 0);
+  particles.forEach(p => {
+    p.vy += p.gravity; p.x += p.vx; p.y += p.vy; p.rotation += p.rotSpeed; p.life -= p.decay;
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rotation);
+    ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.color;
+    if (p.shape === 'star') { drawStar(ctx, 0, 0, p.size); ctx.fill(); }
+    else ctx.fillRect(-p.size/2, -p.size/4, p.size, p.size/2);
+    ctx.restore();
+  });
+  if (particles.length > 0) requestAnimationFrame(updateConfetti);
+  else { confettiAnimating = false; ctx.clearRect(0,0,canvas.width,canvas.height); }
+}
+
+/* ===== HEATMAP MODE TOGGLE ===== */
+document.querySelectorAll('#heatmap-mode button').forEach(btn => {
+  if (btn.dataset.mode === state.heatmapMode) btn.classList.add('active');
+  btn.addEventListener('click', () => {
+    state.heatmapMode = btn.dataset.mode;
+    save();
+    document.querySelectorAll('#heatmap-mode button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderGrid();
+    updateStats();
+    showToast('Heatmap: ' + (state.heatmapMode === 'pomo' ? 'Pomodoro only' : state.heatmapMode === 'both' ? 'Study + Pomodoro' : 'Study only'));
+  });
+});
+
+/* ===== SIDEBAR WORK TIMER TOGGLE ===== */
+document.getElementById('work-timer-toggle').addEventListener('click', () => {
+  const el = document.getElementById('work-timer');
+  if (el.classList.contains('minimized')) toggleMinimizeWorkTimer();
+  el.scrollIntoView({behavior:'smooth', block:'nearest'});
+  // pulse briefly
+  el.style.boxShadow = '0 10px 28px rgba(217,119,87,0.5)';
+  setTimeout(() => el.style.boxShadow = '', 800);
+});
+
+/* ===== NAV ===== */
+document.querySelectorAll('aside a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const t = document.querySelector(a.getAttribute('href'));
+    if (t) {
+      t.scrollIntoView({behavior:'smooth', block:'start'});
+      document.querySelectorAll('aside a').forEach(x => x.classList.remove('active'));
+      a.classList.add('active');
+    }
+  });
+});
+
+/* ===== KANBAN ===== */
+function renderKanban() {
+  ['backlog','todo','doing','done'].forEach(status => {
+    const list = document.querySelector(`.kanban-list[data-list="${status}"]`);
+    const cards = kanban.cards.filter(c => c.status === status);
+    list.innerHTML = '';
+    cards.forEach(card => list.appendChild(buildCard(card)));
+    document.querySelector(`[data-count="${status}"]`).textContent = cards.length;
+  });
+  attachDndHandlers();
+}
+
+function buildCard(card) {
+  const el = document.createElement('div');
+  el.className = 'kanban-card';
+  el.draggable = true;
+  el.dataset.id = card.id;
+  const subCount = card.subtasks ? card.subtasks.length : 0;
+  const subDone = card.subtasks ? card.subtasks.filter(s => s.done).length : 0;
+  el.innerHTML = `
+    <div class="card-title">${escapeHtml(card.title)}</div>
+    <div class="card-meta">
+      <span>${new Date(card.created).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span>
+      ${subCount ? `<span class="card-sub-count">${subDone}/${subCount} subtasks</span>` : ''}
+    </div>
+    <div class="card-actions">
+      <button data-card-action="toggle">${card.status === 'done' ? '↺ Reopen' : '✓ Complete'}</button>
+      <button data-card-action="delete">Delete</button>
+    </div>
+    <div class="subtasks">
+      ${(card.subtasks||[]).map(s => `
+        <div class="subtask ${s.done?'done':''}" data-subid="${s.id}">
+          <input type="checkbox" ${s.done?'checked':''} data-sub-toggle />
+          <span>${escapeHtml(s.text)}</span>
+          <button class="del-sub" data-sub-delete title="Delete">×</button>
+        </div>
+      `).join('')}
+    </div>
+    <div class="add-sub-form">
+      <input type="text" placeholder="Add subtask..." data-sub-input />
+      <button data-sub-add>+</button>
+    </div>
+  `;
+  return el;
+}
+
+function addCard() {
+  const input = document.getElementById('kanban-new-title');
+  const status = document.getElementById('kanban-new-status').value;
+  const title = input.value.trim();
+  if (!title) { input.focus(); return; }
+  kanban.cards.push({ id: uid(), title, status, created: Date.now(), subtasks: [], completedAt: null });
+  saveKanban();
+  renderKanban();
+  input.value = '';
+  showToast('Card added to ' + status);
+}
+
+function attachDndHandlers() {
+  document.querySelectorAll('.kanban-card').forEach(card => {
+    card.addEventListener('dragstart', e => {
+      e.dataTransfer.setData('text/plain', card.dataset.id);
+      card.classList.add('dragging');
+    });
+    card.addEventListener('dragend', () => card.classList.remove('dragging'));
+  });
+  document.querySelectorAll('.kanban-col').forEach(col => {
+    col.addEventListener('dragover', e => { e.preventDefault(); col.classList.add('drop-target'); });
+    col.addEventListener('dragleave', () => col.classList.remove('drop-target'));
+    col.addEventListener('drop', e => {
+      e.preventDefault();
+      col.classList.remove('drop-target');
+      const id = e.dataTransfer.getData('text/plain');
+      const c = kanban.cards.find(x => x.id === id);
+      if (c) {
+        const prevStatus = c.status;
+        c.status = col.dataset.status;
+        if (c.status === 'done' && prevStatus !== 'done') {
+          c.completedAt = new Date().toISOString().slice(0,10);
+          const streakInfo = bumpStreak(); save();
+          fireConfetti();
+          showToast('Card complete · ' + (streakInfo.current > 1 ? '🔥'+streakInfo.current+' days · ' : '') + COMPLETE_MSGS[Math.floor(Math.random()*COMPLETE_MSGS.length)]);
+        } else if (c.status !== 'done' && prevStatus === 'done') {
+          c.completedAt = null;
+        }
+        saveKanban();
+        renderKanban();
+      }
+    });
+  });
+}
+
+document.addEventListener('click', e => {
+  const addBtn = e.target.closest('#kanban-add-btn');
+  if (addBtn) { addCard(); return; }
+  const cardBtn = e.target.closest('[data-card-action]');
+  if (cardBtn) {
+    const card = cardBtn.closest('.kanban-card');
+    const c = kanban.cards.find(x => x.id === card.dataset.id);
+    const action = cardBtn.dataset.cardAction;
+    if (action === 'delete') {
+      if (confirm('Delete this card and its subtasks?')) {
+        kanban.cards = kanban.cards.filter(x => x.id !== card.dataset.id);
+        saveKanban(); renderKanban();
+      }
+    } else if (action === 'toggle') {
+      const prevStatus = c.status;
+      c.status = c.status === 'done' ? 'todo' : 'done';
+      if (c.status === 'done') {
+        c.completedAt = new Date().toISOString().slice(0,10);
+        const streakInfo = bumpStreak(); save();
+        fireConfetti();
+        showToast('Card complete · ' + (streakInfo.current > 1 ? '🔥'+streakInfo.current+' days · ' : '') + COMPLETE_MSGS[Math.floor(Math.random()*COMPLETE_MSGS.length)]);
+      } else {
+        c.completedAt = null;
+      }
+      saveKanban(); renderKanban();
+    }
+    return;
+  }
+  const subAdd = e.target.closest('[data-sub-add]');
+  if (subAdd) {
+    const card = subAdd.closest('.kanban-card');
+    const input = card.querySelector('[data-sub-input]');
+    const txt = input.value.trim();
+    if (!txt) return;
+    const c = kanban.cards.find(x => x.id === card.dataset.id);
+    if (!c.subtasks) c.subtasks = [];
+    c.subtasks.push({ id: uid(), text: txt, done: false });
+    saveKanban(); renderKanban();
+    return;
+  }
+  const subDel = e.target.closest('[data-sub-delete]');
+  if (subDel) {
+    const sub = subDel.closest('.subtask');
+    const card = subDel.closest('.kanban-card');
+    const c = kanban.cards.find(x => x.id === card.dataset.id);
+    c.subtasks = c.subtasks.filter(s => s.id !== sub.dataset.subid);
+    saveKanban(); renderKanban();
+  }
+});
+
+document.addEventListener('change', e => {
+  if (e.target.matches('[data-sub-toggle]')) {
+    const sub = e.target.closest('.subtask');
+    const card = e.target.closest('.kanban-card');
+    const c = kanban.cards.find(x => x.id === card.dataset.id);
+    const s = c.subtasks.find(x => x.id === sub.dataset.subid);
+    s.done = e.target.checked;
+    if (s.done) {
+      if (!state.subCompletionLog) state.subCompletionLog = {};
+      const t = today();
+      state.subCompletionLog[t] = (state.subCompletionLog[t] || 0) + 1;
+      const streakInfo = bumpStreak(); save();
+      showToast('Subtask done · ' + (streakInfo.current > 1 ? '🔥'+streakInfo.current+' days' : 'nice'));
+    }
+    saveKanban(); renderKanban();
+  }
+});
+
+document.addEventListener('keydown', e => {
+  const t = e.target;
+  if (t && t.id === 'kanban-new-title' && e.key === 'Enter') { addCard(); return; }
+  if (t && t.matches('[data-sub-input]') && e.key === 'Enter') {
+    const card = t.closest('.kanban-card');
+    const c = kanban.cards.find(x => x.id === card.dataset.id);
+    const txt = t.value.trim();
+    if (!txt) return;
+    if (!c.subtasks) c.subtasks = [];
+    c.subtasks.push({ id: uid(), text: txt, done: false });
+    saveKanban(); renderKanban();
+  }
+});
+
+/* ===== WORK TIMER (POMODORO) ===== */
+const WT_WORK_MS = 25*60*1000;
+const WT_BREAK_MS = 5*60*1000;
+
+function saveWorkTimer() {
+  const persist = {
+    running: workTimer.running,
+    mode: workTimer.mode,
+    remainingMs: workTimer.remainingMs,
+    cycles: workTimer.cycles,
+    workSecToday: workTimer.workSecToday,
+    workDay: workTimer.workDay
+  };
+  localStorage.setItem(WT_KEY, JSON.stringify(persist));
+}
+
+function wtTick() {
+  workTimer.remainingMs -= 1000;
+  if (workTimer.workDay === today() && workTimer.mode === 'work') {
+    workTimer.workSecToday += 1;
+  }
+  if (workTimer.remainingMs <= 0) {
+    // phase complete
+    if (workTimer.mode === 'work') {
+      workTimer.cycles += 1;
+      const t = today();
+      const elapsedMin = WT_WORK_MS / 60000;
+      state.hours[t] = (state.hours[t] || 0) + (elapsedMin / 60);
+      state.pomoHours[t] = (state.pomoHours[t] || 0) + (elapsedMin / 60);
+      const streakInfo = bumpStreak(); save();
+      fireConfetti();
+      showToast('🍅 Work session complete · take a break. ' + (streakInfo.current > 1 ? '🔥'+streakInfo.current+' days' : ''));
+      workTimer.mode = 'break';
+      workTimer.remainingMs = WT_BREAK_MS;
+    } else {
+      showToast('☕ Break over — back to work.');
+      workTimer.mode = 'work';
+      workTimer.remainingMs = WT_WORK_MS;
+    }
+    save();
+    saveWorkTimer();
+    renderWt();
+    return;
+  }
+  renderWt();
+  // Live-refresh heatmap + stats so Pomodoro progress is visible
+  if (workTimer.running) {
+    updateStats();
+    updatePomoCard();
+    renderGrid();
+    setTimeout(wtTick, 1000);
+  }
+}
+
+function toggleWorkTimer() {
+  if (workTimer.running) {
+    workTimer.running = false;
+    if (workTimer.intervalId) { clearTimeout(workTimer.intervalId); workTimer.intervalId = null; }
+    // Commit any elapsed work time so the heatmap reflects it even if the tab is closed.
+    if (workTimer.mode === 'work') {
+      const elapsedMs = WT_WORK_MS - workTimer.remainingMs;
+      if (elapsedMs > 0) {
+        const t = today();
+        state.hours[t] = (state.hours[t] || 0) + (elapsedMs / 3600000);
+        state.pomoHours[t] = (state.pomoHours[t] || 0) + (elapsedMs / 3600000);
+        save();
+      }
+      workTimer.remainingMs = WT_WORK_MS; // reset work clock so resume starts fresh
+    }
+    document.getElementById('wt-toggle').textContent = '▶ Start';
+    document.getElementById('wt-toggle').style.background = 'var(--accent)';
+    document.getElementById('wt-toggle').style.color = '#1a1815';
+    saveWorkTimer();
+    renderGrid();
+    updateStats();
+    updatePomoCard();
+    showToast('Work timer paused.');
+  } else {
+    if (workTimer.workDay !== today()) { workTimer.workSecToday = 0; workTimer.workDay = today(); }
+    workTimer.running = true;
+    document.getElementById('wt-toggle').textContent = '⏸ Pause';
+    document.getElementById('wt-toggle').style.background = 'var(--success)';
+    document.getElementById('wt-toggle').style.color = '#1a1815';
+    showToast(workTimer.mode === 'work' ? '🍅 Focus. 25 minutes starts now.' : '☕ Break started.');
+    saveWorkTimer();
+    wtTick();
+  }
+}
+function resetWorkTimer() {
+  workTimer.running = false;
+  if (workTimer.intervalId) { clearTimeout(workTimer.intervalId); workTimer.intervalId = null; }
+  workTimer.mode = 'work';
+  workTimer.remainingMs = WT_WORK_MS;
+  workTimer.cycles = 0;
+  workTimer.workSecToday = 0;
+  workTimer.workDay = today();
+  saveWorkTimer();
+  renderWt();
+  showToast('Work timer reset.');
+}
+function skipWorkPhase() {
+  if (workTimer.running) { workTimer.running = false; if (workTimer.intervalId) { clearTimeout(workTimer.intervalId); workTimer.intervalId = null; } }
+  if (workTimer.mode === 'work') {
+    workTimer.cycles += 1;
+    const t = today();
+    const elapsedH = (WT_WORK_MS - workTimer.remainingMs) / 3600000;
+    state.hours[t] = (state.hours[t] || 0) + elapsedH;
+    state.pomoHours[t] = (state.pomoHours[t] || 0) + elapsedH;
+    save();
+    workTimer.mode = 'break';
+    workTimer.remainingMs = WT_BREAK_MS;
+  } else {
+    workTimer.mode = 'work';
+    workTimer.remainingMs = WT_WORK_MS;
+  }
+  saveWorkTimer();
+  renderWt();
+}
+function renderWt() {
+  const t = Math.max(0, workTimer.remainingMs);
+  const m = String(Math.floor(t/60000)).padStart(2,'0');
+  const s = String(Math.floor((t%60000)/1000)).padStart(2,'0');
+  document.getElementById('wt-display').textContent = m+':'+s;
+  const modeEl = document.getElementById('wt-mode');
+  if (workTimer.mode === 'work') { modeEl.textContent = 'WORK'; modeEl.className = 'mode work'; }
+  else { modeEl.textContent = 'BREAK'; modeEl.className = 'mode break'; }
+  const sessionsToday = workTimer.workDay === today() ? Math.floor(workTimer.workSecToday / 60 / 25) : 0;
+  document.getElementById('wt-cycles').textContent =
+    'Cycle ' + workTimer.cycles + ' · ' + sessionsToday + ' sessions today';
+  document.getElementById('wt-toggle').textContent = workTimer.running ? '⏸ Pause' : '▶ Start';
+  document.getElementById('wt-toggle').style.background = workTimer.running ? 'var(--success)' : 'var(--accent)';
+  document.getElementById('wt-toggle').style.color = '#1a1815';
+}
+function toggleMinimizeWorkTimer() {
+  const el = document.getElementById('work-timer');
+  el.classList.toggle('minimized');
+  const btn = el.querySelector('.minimize-btn');
+  btn.textContent = el.classList.contains('minimized') ? '+' : '−';
+  btn.title = el.classList.contains('minimized') ? 'Restore' : 'Minimize';
+}
+
+/* ===== BOOK TRACKER ===== */
+function saveBooks() {
+  localStorage.setItem(BOOK_KEY, JSON.stringify(books));
+}
+
+function makeBookKey(bookTitle, author) {
+  return (bookTitle + '|' + (author||'')).slice(0,200).replace(/[\\/]/g,'_');
+}
+
+function setupBookTrackers() {
+  // For each book, attach a "track" button + tracker panel
+  // (works for both .book and .book-check wrappers)
+  document.querySelectorAll('.book, .book-check').forEach(bookEl => {
+    if (bookEl.dataset.trackerInit) return;
+    bookEl.dataset.trackerInit = '1';
+
+    const titleEl = bookEl.querySelector('.title');
+    const authorEl = bookEl.querySelector('.author');
+    if (!titleEl) return;
+    const title = titleEl.textContent.trim();
+    const author = authorEl ? authorEl.textContent.trim() : '';
+    const key = makeBookKey(title, author);
+
+    if (!books[key]) books[key] = { total: 0, current: 0, history: [] };
+
+    const btn = document.createElement('button');
+    btn.className = 'book-track-btn';
+    btn.textContent = '📖 Track';
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const tracker = bookEl.querySelector('.book-tracker');
+      tracker.classList.toggle('open');
+      renderBookTracker(bookEl, key, title);
+    });
+    bookEl.appendChild(btn);
+
+    const tracker = document.createElement('div');
+    tracker.className = 'book-tracker';
+    tracker.innerHTML = `
+      <div class="row">
+        <label>Total pages</label><input type="number" min="0" data-bk-total />
+        <label>Current page</label><input type="number" min="0" data-bk-current />
+        <button data-bk-save style="padding:4px 12px;font-size:0.78rem;">Save</button>
+      </div>
+      <div class="book-progress"><div data-bk-bar style="width:0%"></div></div>
+      <div class="book-stats" data-bk-stats></div>
+    `;
+    bookEl.appendChild(tracker);
+
+    tracker.querySelector('[data-bk-total]').value = books[key].total || '';
+    tracker.querySelector('[data-bk-current]').value = books[key].current || '';
+
+    tracker.querySelector('[data-bk-save]').addEventListener('click', e => {
+      e.stopPropagation();
+      const newTotal = parseInt(tracker.querySelector('[data-bk-total]').value) || 0;
+      const newCurrent = parseInt(tracker.querySelector('[data-bk-current]').value) || 0;
+      if (newCurrent > newTotal && newTotal > 0) {
+        showToast('Current page cannot exceed total pages.'); return;
+      }
+      const prevCurrent = books[key].current || 0;
+      books[key].total = newTotal;
+      books[key].current = newCurrent;
+      // Log daily pages read (positive delta only)
+      const delta = newCurrent - prevCurrent;
+      if (delta > 0) {
+        if (!state.bookLog) state.bookLog = {};
+        const t = today();
+        state.bookLog[t] = (state.bookLog[t] || 0) + delta;
+        save();
+      }
+      saveBooks();
+      renderBookTracker(bookEl, key, title);
+      renderGrid();
+      showToast(delta > 0 ? '+' + delta + ' pages logged' : 'Saved.');
+    });
+
+    // auto-render progress inline at top of book row
+    renderBookTracker(bookEl, key, title);
+  });
+}
+
+function renderBookTracker(bookEl, key, title) {
+  const b = books[key];
+  const tracker = bookEl.querySelector('.book-tracker');
+  if (!tracker) return;
+  const total = b.total || 0;
+  const cur = b.current || 0;
+  const pct = total > 0 ? Math.min(100, Math.round(cur/total*100)) : 0;
+  const bar = tracker.querySelector('[data-bk-bar]');
+  if (bar) bar.style.width = pct + '%';
+  const todayPages = (state.bookLog && state.bookLog[today()]) || 0;
+  const stats = tracker.querySelector('[data-bk-stats]');
+  if (stats) {
+    stats.innerHTML = total > 0
+      ? `<span><strong>${pct}%</strong> complete</span>
+         <span>Page <strong>${cur}</strong> / <strong>${total}</strong></span>
+         <span class="today-stat">Today: <strong>${todayPages}</strong> pages</span>`
+      : `<span>Enter total pages to track progress.</span>`;
+  }
+  // Update the inline Track button to show progress if known
+  const btn = bookEl.querySelector('.book-track-btn');
+  if (btn && total > 0) btn.textContent = `📖 ${pct}%`;
+}
+
+/* ===== INIT ===== */
+applyState();
+setupTopicProgress();
+updateProgress();
+updateStreak();
+renderGrid();
+updateStats();
+updatePomoCard();
+updateTimerDisplay();
+renderKanban();
+setupBookTrackers();
+renderWt();
+
+// First-visit greeting
+if (!state.streak.lastDate) {
+  setTimeout(() => showToast('Welcome. 🔥 Complete something to start your streak.'), 600);
+} else if (state.streak.lastDate !== today()) {
+  setTimeout(() => {
+    const diff = daysBetween(state.streak.lastDate, today());
+    if (diff === 1) showToast('🔥 Day ' + (state.streak.current+1) + ' loading. Complete something to keep the streak alive.');
+    else if (diff > 1) showToast('Streak reset. Day 1 starts now.');
+  }, 600);
+}
+</script>
+</body>
+</html>
